@@ -48,7 +48,7 @@ export async function DELETE(
     if (!listing) {
       return NextResponse.json({ error: 'Anuncio no encontrado' }, { status: 404 })
     }
-    if (listing.userId && listing.userId !== (session.user as any).id) {
+    if (!listing.userId || listing.userId !== (session.user as any).id) {
       return NextResponse.json({ error: 'No tienes permiso' }, { status: 403 })
     }
 
@@ -75,7 +75,7 @@ export async function PATCH(
     if (!listing) {
       return NextResponse.json({ error: 'Anuncio no encontrado' }, { status: 404 })
     }
-    if (listing.userId && listing.userId !== (session.user as any).id) {
+    if (!listing.userId || listing.userId !== (session.user as any).id) {
       return NextResponse.json({ error: 'No tienes permiso' }, { status: 403 })
     }
 

@@ -18,14 +18,18 @@
 7. Espera 2-3 minutos
 
 ## Paso 3: Crear el admin
-Después del deploy, ejecuta el script de creación de admin:
-1. Ve a la pestaña "Terminal" en Vercel
-2. Ejecuta: bunx tsx scripts/create-admin.ts
+Después del deploy, ejecuta el script de creación de admin desde la terminal de Vercel:
+
+```bash
+# Opción A: definir tu propia contraseña segura
+ADMIN_PASSWORD="tu-contraseña-segura" bunx tsx scripts/create-admin.ts
+
+# Opción B: dejar que el script genere una aleatoria (se muestra una sola vez)
+bunx tsx scripts/create-admin.ts
+```
+
+Guarda las credenciales en un gestor de contraseñas. **No las subas al repositorio.**
 
 ## Paso 4: Usar la URL en el APK
 La URL será algo como: https://marketpoas-xxxxx.vercel.app
 Usa esa URL en el APK de Android.
-
-## Credenciales admin
-Email: admin@marketpoas.cr
-Contraseña: MARKETPOAS2026

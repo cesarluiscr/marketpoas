@@ -64,6 +64,9 @@ export default function MineTab({
   const [showCpNew, setShowCpNew] = useState(false)
   const [cpSubmitting, setCpSubmitting] = useState(false)
 
+  // Estado para evitar doble-submit en Renovar/Destacar/Eliminar
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
+
   const fetchPasswordStatus = async () => {
     if (!session) return
     try {
@@ -185,23 +188,39 @@ export default function MineTab({
   }, [session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleRenew = async (id: string) => {
+    if (actionLoading) return
+    setActionLoading(`renew-${id}`)
     try {
       const res = await fetch(`/api/listings/${id}/renew`, { method: 'POST' })
       if (res.ok) {
         toast({ title: 'Anuncio renovado', description: 'Aparecerá primero en la lista' })
         fetchMyListings()
+      } else {
+        toast({ title: 'No se pudo renovar', variant: 'destructive' })
       }
-    } catch {}
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setActionLoading(null)
+    }
   }
 
   const handlePromote = async (id: string) => {
+    if (actionLoading) return
+    setActionLoading(`promote-${id}`)
     try {
       const res = await fetch(`/api/listings/${id}/promote`, { method: 'POST' })
       if (res.ok) {
         toast({ title: 'Anuncio destacado', description: 'Aparecerá destacado por 7 días' })
         fetchMyListings()
+      } else {
+        toast({ title: 'No se pudo destacar', variant: 'destructive' })
       }
-    } catch {}
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setActionLoading(null)
+    }
   }
 
   const handleOfferAction = async (offerId: string, status: string) => {
@@ -327,7 +346,7 @@ export default function MineTab({
                     <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-[#fdf9ee] to-[#f5e8d0] flex items-center justify-center text-2xl shrink-0 overflow-hidden">
                       {l.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={l.imageUrl} alt={l.title} className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                        <img src={l.imageUrl} alt={l.title} loading="lazy" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                       ) : (
                         <span className="opacity-70">{CATEGORY_ICONS[l.category] ?? '📦'}</span>
                       )}
@@ -377,24 +396,27 @@ export default function MineTab({
                       variant="outline"
                       size="sm"
                       onClick={() => handleRenew(l.id)}
+                      disabled={actionLoading === `renew-${l.id}`}
                       className="border-[#0a3d2e]/15 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 h-8 text-xs rounded-lg"
                       title="Mover al principio de la lista"
                     >
-                      <RefreshCw className="h-3.5 w-3.5 mr-1" /> Renovar
+                      <RefreshCw className={`h-3.5 w-3.5 mr-1 ${actionLoading === `renew-${l.id}` ? 'animate-spin' : ''}`} /> Renovar
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => handlePromote(l.id)}
+                      disabled={actionLoading === `promote-${l.id}`}
                       className="border-[#d4a017]/40 text-[#0a3d2e] hover:bg-[#d4a017]/10 h-8 text-xs rounded-lg"
                       title="Destacar por 7 días"
                     >
-                      <Sparkles className="h-3.5 w-3.5 mr-1" /> Destacar
+                      <Sparkles className={`h-3.5 w-3.5 mr-1 ${actionLoading === `promote-${l.id}` ? 'animate-spin' : ''}`} /> Destacar
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => onDelete(l.id)}
+                      disabled={actionLoading === `delete-${l.id}`}
                       className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8 text-xs ml-auto"
                     >
                       <Trash2 className="h-3.5 w-3.5 mr-1" /> Eliminar
@@ -428,7 +450,7 @@ export default function MineTab({
                     </div>
                     {l.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={l.imageUrl} alt={l.title} className="relative w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                      <img src={l.imageUrl} alt={l.title} loading="lazy" className="relative w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                     ) : null}
                     <button
                       onClick={() => handleRemoveFavorite(l.id)}

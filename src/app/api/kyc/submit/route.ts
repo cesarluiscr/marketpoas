@@ -44,8 +44,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Guardar imágenes en /public/uploads/kyc/
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'kyc')
+    // Guardar imágenes en almacenamiento PRIVADO (fuera de /public)
+    // Solo el admin autenticado podra leerlas via /api/admin/kyc/file
+    const uploadDir = path.join(process.cwd(), 'data', 'kyc')
     await fs.mkdir(uploadDir, { recursive: true })
 
     const saveFile = async (file: File, prefix: string) => {
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
       const name = `${prefix}-${userId}-${crypto.randomUUID()}.${ext}`
       const buffer = Buffer.from(await file.arrayBuffer())
       await fs.writeFile(path.join(uploadDir, name), buffer)
-      return `/uploads/kyc/${name}`
+      return `kyc://${name}`
     }
 
     const idImagePath = await saveFile(idImage, 'id')

@@ -43,7 +43,7 @@ export function formatCRCFull(amount: number): string {
   return `₡${amount.toLocaleString('es-CR')}`
 }
 
-export function formatRelativeTime(date: Date): string {
+export function formatRelativeTime(date: string | Date): string {
   const now = new Date()
   const diff = now.getTime() - new Date(date).getTime()
   const minutes = Math.floor(diff / 60000)

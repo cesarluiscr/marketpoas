@@ -16,15 +16,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Cargar tema guardado
-    const raf = requestAnimationFrame(() => {
-      const saved = localStorage.getItem('marketpoas-theme') as Theme | null
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      const initial = saved ?? (prefersDark ? 'dark' : 'light')
-      setThemeState(initial)
-      setMounted(true)
-    })
-    return () => cancelAnimationFrame(raf)
+    // El script anti-FOUC de layout.tsx ya aplico la clase 'dark' antes de que React cargue.
+    // Aqui solo sincronizamos el estado de React con lo que ya esta en el <html>.
+    const isDark = document.documentElement.classList.contains('dark')
+    setThemeState(isDark ? 'dark' : 'light')
+    setMounted(true)
   }, [])
 
   useEffect(() => {

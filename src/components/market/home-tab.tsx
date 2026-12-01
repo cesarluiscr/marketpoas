@@ -312,8 +312,22 @@ function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, ses
     if (!session) return
     onToggleFavorite?.(listing.id)
   }
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick()
+    }
+  }
   return (
-    <Card onClick={onClick} className={`group overflow-hidden cursor-pointer hover:shadow-volcano-lg transition-all duration-300 border-[#0a3d2e]/10 p-0 gap-0 rounded-2xl hover:-translate-y-0.5 animate-fade-in-up bg-white ${isPromoted ? 'ring-2 ring-[#d4a017]/40' : ''}`} style={{ animationDelay: `${Math.min(index * 30, 400)}ms` }}>
+    <Card
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`Ver anuncio: ${listing.title}`}
+      className={`group overflow-hidden cursor-pointer hover:shadow-volcano-lg transition-all duration-300 border-[#0a3d2e]/10 p-0 gap-0 rounded-2xl hover:-translate-y-0.5 animate-fade-in-up bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1a6b4a] focus-visible:ring-offset-2 ${isPromoted ? 'ring-2 ring-[#d4a017]/40' : ''}`}
+      style={{ animationDelay: `${Math.min(index * 30, 400)}ms` }}
+    >
       <div className="aspect-square bg-gradient-to-br from-[#fdf9ee] to-[#f5e8d0] relative overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center text-5xl transition-opacity" data-fallback="true">
           <span className="opacity-70">{CATEGORY_ICONS[listing.category] ?? '📦'}</span>

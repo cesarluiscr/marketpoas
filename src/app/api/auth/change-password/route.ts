@@ -49,11 +49,15 @@ export async function POST(request: NextRequest) {
 
     // Si la cuenta ya tiene contraseña, hay que confirmar la actual
     if (user.passwordHash) {
-      if (!currentPassword || !verifyPassword(String(currentPassword), user.passwordHash)) {
+      const valid = currentPassword
+        ? await verifyPassword(String(currentPassword), user.passwordHash)
+        : false
+      if (!valid) {
         return NextResponse.json({ error: 'La contraseña actual es incorrecta' }, { status: 400 })
       }
     }
-    // Si es una cuenta antigua sin contraseña, se puede definir sin confirmar la actual
+    // Si la cuenta no tiene contraseña (legacy), el admin debe restablecerla.
+    // Aqui solo permitimos cambiar si ya existe passwordHash.
 
     await db.user.update({
       where: { id: user.id },

@@ -2,10 +2,6 @@
   "framework": "nextjs",
   "buildCommand": "bun run build && bash scripts/postbuild.sh",
   "installCommand": "bun install",
-  "env": {
-    "DATABASE_URL": "postgresql://neondb_owner:npg_FPQojKl8wG6L@ep-curly-heart-bboh9ot5-pooler.c-15.us-east-1.aws.neon.tech/neondb?sslmode=require",
-    "NEXTAUTH_SECRET": "marketpoas-secret-key-2026-tech-center-cr"
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -13,7 +9,8 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=*, microphone=*, geolocation=*" },
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(self), geolocation=(self)" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
         { "key": "X-DNS-Prefetch-Control", "value": "on" }
       ]
     },

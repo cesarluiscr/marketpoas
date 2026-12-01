@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { useToast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,16 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import {
   Home as HomeIcon,
   Map as MapIcon,
@@ -49,6 +60,14 @@ import LoginModal from '@/components/market/login-modal'
 type Tab = 'home' | 'map' | 'chat' | 'mine' | 'community' | 'admin'
 
 export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#fdf9ee]" />}>
+      <HomeContent />
+    </Suspense>
+  )
+}
+
+function HomeContent() {
   const { data: session, status } = useSession()
   const { theme, toggleTheme } = useTheme()
   const { toast } = useToast()
@@ -72,6 +91,8 @@ export default function Home() {
 
   const [favoriteIds, setFavoriteIds] = useState<string[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   // Cargar rol del usuario al iniciar sesión
   useEffect(() => {
@@ -154,6 +175,35 @@ export default function Home() {
   useEffect(() => {
     if (tab === 'chat') fetchConversations()
   }, [tab, fetchConversations])
+
+  // Deep link: abrir anuncio desde ?listing=ID (para compartir)
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  useEffect(() => {
+    const id = searchParams.get('listing')
+    if (!id || typeof window === 'undefined') return
+    // Evitar re-fetch si ya tenemos el anuncio abierto
+    if (selectedListing?.id === id) return
+    fetch(`/api/listings/${id}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.listing) {
+          setSelectedListing(data.listing)
+        }
+      })
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
+
+  // Limpiar el ?listing=ID de la URL al cerrar el modal
+  const closeListing = useCallback(() => {
+    setSelectedListing(null)
+    if (searchParams.get('listing')) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('listing')
+      router.replace(url.pathname + (url.search || ''), { scroll: false })
+    }
+  }, [searchParams, router])
 
   // Cargar favoritos al iniciar sesión
   useEffect(() => {
@@ -583,14 +633,7 @@ export default function Home() {
         <MineTab
           session={session}
           onDelete={async (id: string) => {
-            if (!confirm('¿Eliminar este anuncio?')) return
-            try {
-              const res = await fetch(`/api/listings/${id}`, { method: 'DELETE' })
-              if (res.ok) {
-                toast({ title: 'Anuncio eliminado' })
-                fetchStats()
-              }
-            } catch {}
+            setDeleteTarget(id)
           }}
           onStatusChange={async (id: string, status: string) => {
             try {
@@ -702,9 +745,9 @@ export default function Home() {
           listing={selectedListing}
           session={session}
           open={!!selectedListing}
-          onOpenChange={(o) => !o && setSelectedListing(null)}
+          onOpenChange={(o) => !o && closeListing()}
           onOpenChat={handleOpenChat}
-          onLogin={() => { setSelectedListing(null); setLoginOpen(true) }}
+          onLogin={() => { closeListing(); setLoginOpen(true) }}
           isFavorite={favoriteIds.includes(selectedListing.id)}
           onToggleFavorite={() => handleToggleFavorite(selectedListing.id)}
         />
@@ -721,6 +764,46 @@ export default function Home() {
       )}
 
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} initialMode={loginMode} />
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-[#0a3d2e]">¿Eliminar este anuncio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. El anuncio se eliminará permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              onClick={async (e) => {
+                e.preventDefault()
+                if (!deleteTarget) return
+                setDeleting(true)
+                try {
+                  const res = await fetch(`/api/listings/${deleteTarget}`, { method: 'DELETE' })
+                  if (res.ok) {
+                    toast({ title: 'Anuncio eliminado' })
+                    fetchListings()
+                    fetchStats()
+                  } else {
+                    toast({ title: 'No se pudo eliminar', variant: 'destructive' })
+                  }
+                } catch {
+                  toast({ title: 'Error de red', variant: 'destructive' })
+                } finally {
+                  setDeleting(false)
+                  setDeleteTarget(null)
+                }
+              }}
+              className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+            >
+              {deleting ? 'Eliminando...' : 'Eliminar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Toaster />
     </div>

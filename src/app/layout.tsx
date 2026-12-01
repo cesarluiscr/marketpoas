@@ -15,13 +15,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = process.env.NEXTAUTH_URL || "https://marketpoas.vercel.app";
+
 export const metadata: Metadata = {
-  title: "MarketPoás - Compra y Venta en Poás, Costa Rica",
-  description: "Marketplace del cantón de Poás, Alajuela. Compra y Venta en Poás, Costa Rica.",
-  keywords: ["MarketPoás", "Poás", "marketplace", "Costa Rica", "comprar", "vender", "Alajuela"],
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "MarketPoás - Compra y Venta en Poás, Costa Rica",
+    template: "%s · MarketPoás",
+  },
+  description: "Marketplace del cantón de Poás, Alajuela. Compra y vende entre vecinos del cantón: San Pedro, San Juan, San Rafael, Sabana Redonda.",
+  keywords: ["MarketPoás", "Poás", "marketplace", "Costa Rica", "comprar", "vender", "Alajuela", "San Pedro", "San Juan", "San Rafael", "Sabana Redonda"],
   authors: [{ name: "MarketPoás" }],
+  creator: "Tech Center CR 2026",
   manifest: "/manifest.json",
   applicationName: "MarketPoás",
+  alternates: {
+    canonical: "/",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -36,8 +46,34 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "MarketPoás - Compra y vende en Poás",
-    description: "El marketplace del cantón de Poás, Costa Rica",
+    description: "El marketplace del cantón de Poás, Costa Rica. Anuncios, mapa, chat y más.",
     type: "website",
+    locale: "es_CR",
+    siteName: "MarketPoás",
+    url: SITE_URL,
+    images: [
+      {
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "MarketPoás",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MarketPoás - Compra y vende en Poás",
+    description: "El marketplace del cantón de Poás, Costa Rica.",
+    images: ["/icon-512.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
   },
 };
 
@@ -59,11 +95,8 @@ export default function RootLayout({
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        {/* Security headers */}
-        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
-        <meta httpEquiv="X-Frame-Options" content="SAMEORIGIN" />
-        <meta httpEquiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-        <meta name="permissions-policy" content="camera=*, microphone=*, geolocation=*" />
+        {/* Anti-FOUC: aplicar modo oscuro antes de que React cargue */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('marketpoas-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();` }} />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}

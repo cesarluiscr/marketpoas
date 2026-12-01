@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { hashPassword } from '@/lib/password'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 // POST /api/auth/register - Registrar nuevo usuario
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit: max 5 registros por IP cada 10 minutos
+    const ip = getClientIp(request)
+    const rl = rateLimit(`register:${ip}`, 5, 600)
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: `Demasiados registros. Intenta de nuevo en ${rl.retryAfter}s.` },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+      )
+    }
+
     const body = await request.json()
     const { email, name, phone, password } = body
 
@@ -63,6 +74,16 @@ export async function POST(request: NextRequest) {
 // GET /api/auth/register?email=xxx - Verificar si un email ya está registrado
 export async function GET(request: NextRequest) {
   try {
+    // Rate limit: max 10 verificaciones por IP cada 10 minutos (evita user enumeration)
+    const ip = getClientIp(request)
+    const rl = rateLimit(`register-check:${ip}`, 10, 600)
+    if (!rl.ok) {
+      return NextResponse.json(
+        { available: false },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const email = searchParams.get('email')
     if (!email) {

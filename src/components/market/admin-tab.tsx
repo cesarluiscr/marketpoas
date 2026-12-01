@@ -22,6 +22,16 @@ import { LOCATIONS } from '@/lib/market'
 
 type Section = 'overview' | 'kyc' | 'reports' | 'bulletins' | 'events' | 'businesses' | 'users'
 
+// Convierte la URL interna `kyc://nombre.jpg` en una ruta API que sirve la imagen
+// solo a administradores autenticados. Si la URL ya es publica (legacy), la deja igual.
+function kycFileUrl(stored: string): string {
+  if (!stored) return ''
+  if (stored.startsWith('kyc://')) {
+    return `/api/admin/kyc/file?name=${encodeURIComponent(stored.slice(6))}`
+  }
+  return stored
+}
+
 type KYCPending = {
   id: string
   email: string
@@ -454,10 +464,10 @@ export default function AdminTab() {
                     <div className="grid grid-cols-2 gap-3 mt-3">
                       <div>
                         <div className="text-[10px] font-semibold text-[#0a3d2e]/60 uppercase tracking-wide mb-1.5">Cédula</div>
-                        <a href={k.kycIdImage} target="_blank" rel="noopener noreferrer" className="block">
+                        <a href={kycFileUrl(k.kycIdImage)} target="_blank" rel="noopener noreferrer" className="block">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={k.kycIdImage}
+                            src={kycFileUrl(k.kycIdImage)}
                             alt="Cédula"
                             className="w-full h-40 object-cover rounded-xl border border-[#0a3d2e]/15 hover:opacity-90 transition-opacity cursor-pointer"
                           />
@@ -465,10 +475,10 @@ export default function AdminTab() {
                       </div>
                       <div>
                         <div className="text-[10px] font-semibold text-[#0a3d2e]/60 uppercase tracking-wide mb-1.5">Selfie con cédula</div>
-                        <a href={k.kycSelfieImage} target="_blank" rel="noopener noreferrer" className="block">
+                        <a href={kycFileUrl(k.kycSelfieImage)} target="_blank" rel="noopener noreferrer" className="block">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={k.kycSelfieImage}
+                            src={kycFileUrl(k.kycSelfieImage)}
                             alt="Selfie"
                             className="w-full h-40 object-cover rounded-xl border border-[#0a3d2e]/15 hover:opacity-90 transition-opacity cursor-pointer"
                           />

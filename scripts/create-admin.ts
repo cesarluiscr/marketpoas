@@ -1,23 +1,18 @@
 import { db } from '@/lib/db'
+import { hashPassword } from '@/lib/password'
 import crypto from 'crypto'
 
-const ADMIN_EMAIL = 'admin@marketpoas.cr'
-const ADMIN_PASSWORD = 'MARKETPOAS2026'
-const ADMIN_NAME = 'Administrador MarketPoás'
-
-function hashPassword(password: string): string {
-  // Hash simple con SHA-256 + salt
-  const salt = 'marketpoas-salt-2026'
-  return crypto.createHash('sha256').update(salt + password).digest('hex')
-}
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim() || 'admin@marketpoas.cr'
+const ADMIN_NAME = process.env.ADMIN_NAME?.trim() || 'Administrador MarketPoás'
+// La contraseña se lee de ADMIN_PASSWORD. Si no esta definida, se genera una aleatoria
+// y se muestra UNA SOLA VEZ en la consola.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim() || crypto.randomBytes(12).toString('base64url')
 
 async function main() {
   console.log('Creando usuario administrador...')
 
-  // Verificar si ya existe
   const existing = await db.user.findUnique({ where: { email: ADMIN_EMAIL } })
   if (existing) {
-    // Actualizar rol si ya existe
     await db.user.update({
       where: { id: existing.id },
       data: {
@@ -28,7 +23,6 @@ async function main() {
     })
     console.log(`✓ Admin actualizado: ${ADMIN_EMAIL}`)
   } else {
-    // Crear nuevo admin
     await db.user.create({
       data: {
         email: ADMIN_EMAIL,
@@ -43,13 +37,12 @@ async function main() {
 
   console.log('')
   console.log('Credenciales del administrador:')
-  console.log('  Email:     ' + ADMIN_EMAIL)
+  console.log('  Email:      ' + ADMIN_EMAIL)
   console.log('  Contraseña: ' + ADMIN_PASSWORD)
+  if (!process.env.ADMIN_PASSWORD) {
+    console.log('  (contraseña generada aleatoriamente - guardala en un lugar seguro)')
+  }
   console.log('')
-  console.log('Para entrar como admin:')
-  console.log('1. Toca "Entrar" en la app')
-  console.log('2. En la pestaña "Administrador"')
-  console.log('3. Ingresa estas credenciales')
 }
 
 main()

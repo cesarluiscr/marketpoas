@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { ArrowLeft, Send, Tag } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime } from '@/lib/market'
+import { useToast } from '@/hooks/use-toast'
 import type { ConversationWithMeta, Message } from '@/components/market/types'
 
 export default function ChatTab({
@@ -16,6 +17,7 @@ export default function ChatTab({
   const [chatInput, setChatInput] = useState('')
   const [chatSending, setChatSending] = useState(false)
   const chatScrollRef = useRef<HTMLDivElement>(null)
+  const { toast } = useToast()
 
   useEffect(() => {
     if (chatScrollRef.current) {
@@ -37,7 +39,6 @@ export default function ChatTab({
     if (!chatInput.trim() || !activeConversation) return
     setChatSending(true)
     const body = chatInput.trim()
-    setChatInput('')
     try {
       const res = await fetch(`/api/conversations/${activeConversation.id}/messages`, {
         method: 'POST',
@@ -47,8 +48,14 @@ export default function ChatTab({
       const data = await res.json()
       if (res.ok) {
         setActiveMessages((prev: Message[]) => [...prev, data.message])
+        setChatInput('')
+      } else {
+        // No se pudo enviar: dejamos el texto escrito para reintentar
+        toast({ title: 'No se envió el mensaje', description: data.error || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' })
       }
-    } catch {} finally {
+    } catch {
+      toast({ title: 'Error de red', description: 'El mensaje no se envió. Reintenta en un momento.', variant: 'destructive' })
+    } finally {
       setChatSending(false)
     }
   }
@@ -114,8 +121,8 @@ export default function ChatTab({
           {activeConversation ? (
             <>
               <div className="p-3 border-b border-[#0a3d2e]/10 bg-[#fdf9ee] flex items-center gap-3">
-                <button onClick={onBack} className="sm:hidden p-1.5 rounded-full hover:bg-[#0a3d2e]/10 text-[#0a3d2e]">
-                  <ArrowLeft className="h-5 w-5" />
+                <button onClick={onBack} aria-label="Volver a conversaciones" className="sm:hidden p-1.5 rounded-full hover:bg-[#0a3d2e]/10 text-[#0a3d2e]">
+                  <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <Avatar className="h-9 w-9">
                   <AvatarFallback className="bg-gradient-to-br from-[#1a6b4a] to-[#0a3d2e] text-white text-xs">
@@ -156,11 +163,12 @@ export default function ChatTab({
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Escribe un mensaje..."
                   rows={1}
+                  aria-label="Escribe un mensaje"
                   className="resize-none rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a] max-h-32 min-h-[44px]"
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
                 />
-                <Button onClick={sendMessage} disabled={!chatInput.trim() || chatSending} className="bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl h-11 w-11 p-0 shrink-0" size="icon">
-                  <Send className="h-4 w-4" />
+                <Button onClick={sendMessage} disabled={!chatInput.trim() || chatSending} aria-label="Enviar mensaje" className="bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl h-11 w-11 p-0 shrink-0" size="icon">
+                  <Send className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </>

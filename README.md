@@ -16,10 +16,14 @@ Marketplace del cantón de Poás, Alajuela, Costa Rica.
 - 👤 Panel de administrador
 
 ## Admin
+La contraseña del administrador **no está en este archivo**. Se crea al desplegar:
+
+```bash
+# Define una contraseña segura (recomendado) o deja que el script genere una aleatoria
+ADMIN_PASSWORD="tu-contraseña-segura" bunx tsx scripts/create-admin.ts
 ```
-Email: admin@marketpoas.cr
-Contraseña: MARKETPOAS2026
-```
+
+El script te muestra las credenciales una sola vez en la terminal. Guardalas en un gestor de contraseñas.
 
 ## Tech Stack
 - Next.js 16 + TypeScript
