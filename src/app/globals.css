@@ -151,7 +151,7 @@
   --mp-text-soft: #0a3d2e;
   --mp-border: #0a3d2e;
   --mp-card-bg: #ffffff;
-  --mp-overlay: rgba(255, 255, 255, 0.85);
+  --mp-overlay: rgba(255, 255, 255, 0.95);
 }
 .dark {
   --mp-bg: #0f2820;
@@ -160,7 +160,7 @@
   --mp-text-soft: #d6f5e2;
   --mp-border: #ffffff;
   --mp-card-bg: #1a2e25;
-  --mp-overlay: rgba(20, 38, 32, 0.7);
+  --mp-overlay: rgba(20, 38, 32, 0.85);
 }
 /* Aplicar variables a las clases específicas */
 .dark .bg-\[\#fdf9ee\] { background-color: var(--mp-bg) !important; }
