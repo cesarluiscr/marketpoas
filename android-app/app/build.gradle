@@ -2,21 +2,51 @@ plugins {
     id 'com.android.application'
 }
 
+// Cargar keystore.properties (no versionado en git)
+def keystoreProperties = new Properties()
+try {
+    def keystoreFile = rootProject.file("keystore.properties")
+    if (keystoreFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystoreFile))
+    }
+} catch (Exception e) {
+    // Keystore no disponible - build de debug usara el default
+}
+
 android {
     namespace 'com.marketpoas.app'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.marketpoas.app"
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        minSdk 24              // Android 7.0+ (cubre ~98% de dispositivos)
+        targetSdk 35           // Requisito Play Store 2025
+        versionCode 100        // entero, se incrementa en cada release
+        versionName "1.0.0"
+
+        // App Bundle: solo compilar arquietecturas necesarias (sin duplicados)
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProperties['storeFile'] != null) {
+                // Resolver relativo al root del proyecto (no a app/)
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            // Quitamos el sufijo debug para el AAB de Play Store
+            signingConfig keystoreProperties['storeFile'] != null ? signingConfigs.release : null
         }
     }
 
@@ -24,9 +54,32 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    // App Bundle (AAB) - Play Store usa esto
+    bundle {
+        language { enableSplit = true }
+        density  { enableSplit = true }
+        abi      { enableSplit = true }
+    }
 }
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.webkit:webkit:1.8.0'
+    implementation 'androidx.activity:activity:1.8.2'
+
+    // Forzar version unica de kotlin-stdlib para evitar conflictos
+    constraints {
+        implementation('org.jetbrains.kotlin:kotlin-stdlib:1.8.22') {
+            because('kotlin-stdlib 1.6.21 entra por dependencias transitivas y choca con 1.8.22')
+        }
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    }
 }

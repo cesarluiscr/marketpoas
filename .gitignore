@@ -41,3 +41,18 @@ Thumbs.db
 .env*.local
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+
+# Android keystore y claves (no versionar)
+android-app/keystore/
+android-app/keystore.properties
+*.keystore
+*.jks
+
+# Android build artifacts
+android-app/.gradle/
+android-app/app/build/
+android-app/build/
+android-app/local.properties
+
+# Tool results (no versionar)
+tool-results/
