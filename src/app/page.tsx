@@ -443,13 +443,13 @@ function HomeContent() {
       {/* HEADER */}
       <header className="sticky top-0 z-40 w-full border-b border-[#0a3d2e]/10 glass">
         {/* Fila 1: logo + botones (sin buscador en mobile) */}
-        <div className="mx-auto max-w-6xl px-3 sm:px-4 py-2.5 flex items-center gap-2 sm:gap-3">
+        <div className="mx-auto max-w-6xl px-2 sm:px-4 py-2 sm:py-2.5 flex items-center gap-1.5 sm:gap-3">
           <button
             onClick={() => { clearFilters(); setSortBy('recent'); setTab('home') }}
             className="flex items-center gap-2 sm:gap-2.5 shrink-0"
             aria-label="MarketPoás inicio"
           >
-            <div className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0a3d2e] via-[#1a6b4a] to-[#2d8a6a] flex items-center justify-center shadow-volcano overflow-hidden">
+            <div className="relative h-8 w-8 sm:h-10 sm:w-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0a3d2e] via-[#1a6b4a] to-[#2d8a6a] flex items-center justify-center shadow-volcano overflow-hidden shrink-0">
               <svg viewBox="0 0 40 40" className="h-full w-full p-1.5" fill="none">
                 <circle cx="29" cy="13" r="3.5" fill="#d4a017" opacity="0.85" />
                 <path d="M2 32 L12 18 L20 26 L26 22 L38 32 Z" fill="#fdf9ee" opacity="0.95" />
@@ -518,7 +518,7 @@ function HomeContent() {
               <Button
                 variant="outline"
                 onClick={() => { setLoginMode('login'); setLoginOpen(true) }}
-                className="border-[#0a3d2e]/15 text-[#0a3d2e] bg-white/70 hover:bg-white rounded-xl h-10 sm:h-11 gap-1.5 px-2.5 sm:px-3"
+                className="border-[#0a3d2e]/15 text-[#0a3d2e] bg-white/70 hover:bg-white rounded-xl h-9 sm:h-11 gap-1.5 px-2 sm:px-3"
               >
                 <UserIcon className="h-4 w-4" />
                 <span className="hidden sm:inline text-sm font-semibold">Entrar</span>
@@ -526,7 +526,7 @@ function HomeContent() {
               <Button
                 variant="ghost"
                 onClick={() => { setLoginMode('register'); setLoginOpen(true) }}
-                className="border border-[#1a6b4a]/30 text-[#1a6b4a] hover:bg-[#1a6b4a]/5 rounded-xl h-10 sm:h-11 gap-1.5 px-2.5 sm:px-3"
+                className="border border-[#1a6b4a]/30 text-[#1a6b4a] hover:bg-[#1a6b4a]/5 rounded-xl h-9 sm:h-11 gap-1.5 px-2 sm:px-3"
                 style={{ fontWeight: 600 }}
               >
                 <span className="text-xs sm:text-sm">Registrarse</span>
@@ -539,7 +539,7 @@ function HomeContent() {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="shrink-0 text-[#0a3d2e]/60 hover:text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-full h-11 w-11"
+            className="shrink-0 text-[#0a3d2e]/60 hover:text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-full h-9 w-9 sm:h-11 sm:w-11"
             aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
             title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
           >
@@ -548,7 +548,7 @@ function HomeContent() {
 
           <Button
             onClick={() => (session ? setPublishOpen(true) : setLoginOpen(true))}
-            className="shrink-0 bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white gap-1.5 shadow-volcano rounded-xl h-10 sm:h-11 px-3 sm:px-4"
+            className="shrink-0 bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white gap-1.5 shadow-volcano rounded-xl h-9 sm:h-11 px-2 sm:px-4"
           >
             <Plus className="h-4 w-4" strokeWidth={2.5} />
             <span className="hidden sm:inline font-semibold">Publicar</span>
