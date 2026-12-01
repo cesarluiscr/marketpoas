@@ -827,11 +827,13 @@ function NavButton({
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors ${
+      aria-label={label}
+      aria-current={active ? 'page' : undefined}
+      className={`relative flex flex-col items-center gap-0.5 px-1.5 min-[360px]:px-2 sm:px-3 py-1.5 rounded-xl transition-colors min-w-0 ${
         active ? 'text-[#1a6b4a]' : 'text-[#0a3d2e]/50'
       }`}
     >
-      <div className="relative">
+      <div className="relative shrink-0">
         {icon}
         {badge !== undefined && badge > 0 && (
           <span className="absolute -top-1.5 -right-2 bg-[#c2185b] text-white text-[10px] font-bold rounded-full h-4 min-w-4 px-1 flex items-center justify-center">
@@ -839,7 +841,7 @@ function NavButton({
           </span>
         )}
       </div>
-      <span className="text-[10px] font-medium">{label}</span>
+      <span className="text-[10px] font-medium hidden min-[360px]:block">{label}</span>
     </button>
   )
 }
