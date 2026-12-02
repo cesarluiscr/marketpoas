@@ -35,6 +35,7 @@ export async function GET() {
 }
 
 // PATCH /api/admin/users - Cambiar rol de un usuario
+// Protegido: no se puede auto-descender ni quitar el ultimo admin
 export async function PATCH(request: Request) {
   const admin = await requireAdmin()
   if (!admin) return NextResponse.json({ error: 'Sin permisos' }, { status: 403 })
@@ -43,6 +44,24 @@ export async function PATCH(request: Request) {
   const { userId, role } = body
   if (!userId || !['vecino', 'admin'].includes(role)) {
     return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
+  }
+
+  const adminId = (admin.user as any).id
+
+  // No se puede cambiar el propio rol (evita auto-descenderse y quedar fuera)
+  if (userId === adminId) {
+    return NextResponse.json({ error: 'No puedes cambiar tu propio rol' }, { status: 400 })
+  }
+
+  // Si se esta quitando el rol admin, verificar que quede al menos otro admin
+  if (role !== 'admin') {
+    const target = await db.user.findUnique({ where: { id: userId }, select: { role: true } })
+    if (target?.role === 'admin') {
+      const adminCount = await db.user.count({ where: { role: 'admin' } })
+      if (adminCount <= 1) {
+        return NextResponse.json({ error: 'No puedes quitar el rol admin: debe quedar al menos un administrador' }, { status: 400 })
+      }
+    }
   }
 
   const updated = await db.user.update({

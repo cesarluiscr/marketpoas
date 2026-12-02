@@ -2,6 +2,13 @@ import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { db } from '@/lib/db'
 import { hashPassword, verifyPassword, isLegacyHash } from '@/lib/password'
+import { rateLimit } from '@/lib/rate-limit'
+
+// Rate limit para login: max 5 intentos por email cada 15 minutos (anti brute-force)
+function checkLoginRate(email: string): { ok: boolean; retryAfter: number } {
+  const rl = rateLimit(`login:${email.toLowerCase()}`, 5, 900)
+  return { ok: rl.ok, retryAfter: rl.retryAfter }
+}
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -24,6 +31,10 @@ export const authOptions: NextAuthOptions = {
         const name = credentials.name?.trim()
 
         if (password.length < 6) return null
+
+        // Rate limit por email (anti brute-force)
+        const rl = checkLoginRate(email)
+        if (!rl.ok) return null
 
         // Buscar usuario existente (el registro es aparte)
         const user = await db.user.findUnique({ where: { email } })
@@ -85,6 +96,10 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null
         const email = credentials.email.toLowerCase().trim()
         const password = credentials.password
+
+        // Rate limit por email (anti brute-force admin)
+        const rl = checkLoginRate(email)
+        if (!rl.ok) return null
 
         const user = await db.user.findUnique({ where: { email } })
         if (!user) return null

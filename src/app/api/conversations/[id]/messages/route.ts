@@ -87,20 +87,21 @@ export async function POST(
 
     const toUserId = conv.fromUserId === userId ? conv.toUserId : conv.fromUserId
 
-    const message = await db.message.create({
-      data: {
-        conversationId: id,
-        fromUserId: userId,
-        toUserId,
-        body: msgBody.trim(),
-      },
-    })
-
-    // Actualizar última actividad
-    await db.conversation.update({
-      where: { id },
-      data: { lastMessageAt: new Date() },
-    })
+    // Transaccion: crear mensaje + actualizar conversacion (consistencia)
+    const [message] = await db.$transaction([
+      db.message.create({
+        data: {
+          conversationId: id,
+          fromUserId: userId,
+          toUserId,
+          body: msgBody.trim(),
+        },
+      }),
+      db.conversation.update({
+        where: { id },
+        data: { lastMessageAt: new Date() },
+      }),
+    ]).then(([msg, _]) => [msg])
 
     // Emitir por socket.io si el chat-service lo permite (HTTP interno)
     try {

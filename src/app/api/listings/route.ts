@@ -119,6 +119,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Debes iniciar sesión para publicar' }, { status: 401 })
+    }
     const body = await request.json()
 
     const {
@@ -180,7 +183,7 @@ export async function POST(request: NextRequest) {
         contactPhone: contactPhone.trim(),
         contactWhatsapp: contactWhatsapp?.trim() ?? null,
         status: 'activo',
-        userId: session?.user?.id ?? null,
+        userId: session.user.id,
         // Campos meta por categoría
         metaKm: metaKm ? Number(metaKm) : null,
         metaYear: metaYear ? Number(metaYear) : null,
