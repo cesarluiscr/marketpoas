@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import fs from 'fs/promises'
-import path from 'path'
-import crypto from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
+const MAX_DIM = 1024 // KYC: max 1024px (suficiente para ver cedula)
+const JPEG_QUALITY = 78
+
 // POST /api/kyc/submit - Enviar verificación de identidad
+// Las fotos se re-escalan con sharp y se guardan como data URLs en la BD (privado).
+// Solo el admin las puede ver (via /api/admin/kyc/image?userId=...&type=id|selfie).
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -33,7 +35,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Foto de cédula y selfie son requeridas' }, { status: 400 })
     }
 
-    // Validar tipo y tamaño
+    // Validar tipo y tamano
     const allowed = ['image/jpeg', 'image/png', 'image/webp']
     for (const file of [idImage, selfieImage]) {
       if (!allowed.includes(file.type)) {
@@ -44,29 +46,33 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Guardar imágenes en almacenamiento PRIVADO (fuera de /public)
-    // Solo el admin autenticado podra leerlas via /api/admin/kyc/file
-    const uploadDir = path.join(process.cwd(), 'data', 'kyc')
-    await fs.mkdir(uploadDir, { recursive: true })
-
-    const saveFile = async (file: File, prefix: string) => {
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-      const name = `${prefix}-${userId}-${crypto.randomUUID()}.${ext}`
-      const buffer = Buffer.from(await file.arrayBuffer())
-      await fs.writeFile(path.join(uploadDir, name), buffer)
-      return `kyc://${name}`
+    // Validar magic bytes y re-escalar con sharp
+    const sharp = (await import('sharp')).default
+    const processImage = async (file: File): Promise<string> => {
+      const buf = Buffer.from(await file.arrayBuffer())
+      if (!isValidImage(buf)) throw new Error('invalid')
+      const processed = Buffer.from(await sharp(buf)
+        .resize(MAX_DIM, MAX_DIM, { fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+        .toBuffer())
+      return `data:image/jpeg;base64,${processed.toString('base64')}`
     }
 
-    const idImagePath = await saveFile(idImage, 'id')
-    const selfieImagePath = await saveFile(selfieImage, 'selfie')
+    let idDataUrl: string, selfieDataUrl: string
+    try {
+      idDataUrl = await processImage(idImage)
+      selfieDataUrl = await processImage(selfieImage)
+    } catch {
+      return NextResponse.json({ error: 'Una de las fotos no es una imagen válida' }, { status: 400 })
+    }
 
-    // Actualizar usuario
-    const updated = await db.user.update({
+    // Actualizar usuario con data URLs (privados, solo admin los lee)
+    await db.user.update({
       where: { id: userId },
       data: {
         kycStatus: 'pendiente',
-        kycIdImage: idImagePath,
-        kycSelfieImage: selfieImagePath,
+        kycIdImage: idDataUrl,
+        kycSelfieImage: selfieDataUrl,
         kycSubmittedAt: new Date(),
         kycReviewedAt: null,
         kycRejectReason: null,
@@ -82,4 +88,13 @@ export async function POST(request: NextRequest) {
     console.error('KYC submit error:', error)
     return NextResponse.json({ error: 'Error al enviar verificación' }, { status: 500 })
   }
+}
+
+function isValidImage(buf: Buffer): boolean {
+  if (buf.length < 12) return false
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return true
+  if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+      buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) return true
+  return false
 }

@@ -1,10 +1,8 @@
 :81 {
-	@transform_port_query {
-		query XTransformPort=*
-	}
-
-	handle @transform_port_query {
-		reverse_proxy localhost:{query.XTransformPort} {
+	# Solo el chat-service (puerto fijo 3003) puede ser alcanzado via /socket.io/
+	# El proxy inverso ya no acepta un puerto arbitrario via query string (SSRF).
+	handle /socket.io/* {
+		reverse_proxy localhost:3003 {
 			header_up Host {host}
 			header_up X-Forwarded-For {remote_host}
 			header_up X-Forwarded-Proto {scheme}
@@ -12,6 +10,7 @@
 		}
 	}
 
+	# Todo lo demas va a la app Next.js
 	handle {
 		reverse_proxy localhost:3000 {
 			header_up Host {host}

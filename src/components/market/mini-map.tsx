@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { escapeHtml } from '@/lib/market'
 
 type Props = {
   lat: number
@@ -19,10 +20,14 @@ function loadLeaflet(): Promise<any> {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+    link.integrity = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'
+    link.crossOrigin = 'anonymous'
     document.head.appendChild(link)
 
     const script = document.createElement('script')
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+    script.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'
+    script.crossOrigin = 'anonymous'
     script.onload = () => {
       if ((window as any).L) resolve((window as any).L)
       else reject('Leaflet no cargó')
@@ -94,7 +99,7 @@ export default function MiniMap({ lat, lng, label, className = 'h-40 w-full' }: 
         popupAnchor: [0, -24],
       })
 
-      L.marker([lat, lng], { icon }).addTo(map).bindPopup(label || 'Ubicación del anuncio')
+      L.marker([lat, lng], { icon }).addTo(map).bindPopup(escapeHtml(label || 'Ubicación del anuncio'))
 
       mapInstanceRef.current = map
     }).catch((err) => {

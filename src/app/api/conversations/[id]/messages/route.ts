@@ -105,7 +105,10 @@ export async function POST(
     try {
       await fetch(`http://localhost:3003/emit`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Chat-Secret': process.env.CHAT_SECRET || 'marketpoas-chat-secret-2026',
+        },
         body: JSON.stringify({
           event: 'new_message',
           room: conv.id,

@@ -1,5 +1,17 @@
 // Helpers compartidos de MarketPoás
 
+// Escapa HTML para prevenir XSS al insertar texto del usuario en plantillas HTML.
+// Usar en popups de Leaflet, innerHTML y cualquier insercion de texto en el DOM.
+export function escapeHtml(text: string | null | undefined): string {
+  if (text == null) return ''
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 export const CATEGORIES = [
   'Alimentos',
   'Vehículos',

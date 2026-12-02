@@ -225,24 +225,34 @@ function HomeContent() {
     }
   }, [])
 
-  // Socket.io
+  // Socket.io - conecta solo cuando se abre una conversacion
   useEffect(() => {
-    if (!session || socketRef.current) return
-    const socket = io('/?XTransformPort=3003', {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-    })
+    if (!session || !activeConversation) return
+    if (socketRef.current) return
+    const socket = io({ transports: ['websocket', 'polling'], reconnection: true })
     socketRef.current = socket
     return () => {
       socket.disconnect()
       socketRef.current = null
     }
-  }, [session])
+  }, [session, activeConversation])
 
+  // Pedir token firmado y unirse a la conversacion
   useEffect(() => {
     if (!socketRef.current || !activeConversation) return
-    socketRef.current.emit('join_conversation', activeConversation.id)
+    let cancelled = false
+    fetch(`/api/chat/token?conversationId=${activeConversation.id}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (cancelled || !data?.signature) return
+        socketRef.current?.emit('join_conversation', {
+          conversationId: activeConversation.id,
+          signature: data.signature,
+        })
+      })
+      .catch(() => {})
     return () => {
+      cancelled = true
       socketRef.current?.emit('leave_conversation', activeConversation.id)
     }
   }, [activeConversation])

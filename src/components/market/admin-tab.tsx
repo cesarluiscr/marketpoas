@@ -22,14 +22,19 @@ import { LOCATIONS } from '@/lib/market'
 
 type Section = 'overview' | 'kyc' | 'reports' | 'bulletins' | 'events' | 'businesses' | 'users'
 
-// Convierte la URL interna `kyc://nombre.jpg` en una ruta API que sirve la imagen
-// solo a administradores autenticados. Si la URL ya es publica (legacy), la deja igual.
-function kycFileUrl(stored: string): string {
+// Construye la URL para servir la foto KYC de un usuario (solo admin).
+// Soporta 2 formatos:
+//  - data URL (nuevo): directamente en la BD como data:image/jpeg;base64,...
+//  - kyc:// (legacy, en filesystem): ya no se usa en serverless
+function kycFileUrl(stored: string, userId: string, type: 'id' | 'selfie'): string {
   if (!stored) return ''
+  if (stored.startsWith('data:')) return stored
   if (stored.startsWith('kyc://')) {
+    // Legacy: ruta antigua, ya no funciona en serverless
     return `/api/admin/kyc/file?name=${encodeURIComponent(stored.slice(6))}`
   }
-  return stored
+  // Por defecto: endpoint privado que lee de la BD
+  return `/api/admin/kyc/file?userId=${encodeURIComponent(userId)}&type=${type}`
 }
 
 type KYCPending = {
@@ -464,10 +469,10 @@ export default function AdminTab() {
                     <div className="grid grid-cols-2 gap-3 mt-3">
                       <div>
                         <div className="text-[10px] font-semibold text-[#0a3d2e]/60 uppercase tracking-wide mb-1.5">Cédula</div>
-                        <a href={kycFileUrl(k.kycIdImage)} target="_blank" rel="noopener noreferrer" className="block">
+                        <a href={kycFileUrl(k.kycIdImage, k.id, 'id')} target="_blank" rel="noopener noreferrer" className="block">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={kycFileUrl(k.kycIdImage)}
+                            src={kycFileUrl(k.kycIdImage, k.id, 'id')}
                             alt="Cédula"
                             className="w-full h-40 object-cover rounded-xl border border-[#0a3d2e]/15 hover:opacity-90 transition-opacity cursor-pointer"
                           />
@@ -475,10 +480,10 @@ export default function AdminTab() {
                       </div>
                       <div>
                         <div className="text-[10px] font-semibold text-[#0a3d2e]/60 uppercase tracking-wide mb-1.5">Selfie con cédula</div>
-                        <a href={kycFileUrl(k.kycSelfieImage)} target="_blank" rel="noopener noreferrer" className="block">
+                        <a href={kycFileUrl(k.kycSelfieImage, k.id, 'selfie')} target="_blank" rel="noopener noreferrer" className="block">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={kycFileUrl(k.kycSelfieImage)}
+                            src={kycFileUrl(k.kycSelfieImage, k.id, 'selfie')}
                             alt="Selfie"
                             className="w-full h-40 object-cover rounded-xl border border-[#0a3d2e]/15 hover:opacity-90 transition-opacity cursor-pointer"
                           />
