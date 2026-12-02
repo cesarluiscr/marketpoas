@@ -35,6 +35,7 @@ export default function PublishModal({
     condition: 'usado',
     location: 'San Pedro',
     imageUrl: '',
+    images: [] as string[], // Galeria hasta 5 fotos
     contactName: session?.user?.name ?? '',
     contactPhone: '',
     contactWhatsapp: '',
@@ -53,27 +54,47 @@ export default function PublishModal({
   })
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = e.target.files
+    if (!files || files.length === 0) return
+    // Limitar a 5 fotos en total (las ya cargadas + las nuevas)
+    const remaining = 5 - form.images.length
+    if (remaining <= 0) {
+      toast({ title: 'Máximo 5 fotos', description: 'Ya subiste el máximo de fotos', variant: 'destructive' })
+      return
+    }
+    const toUpload = Array.from(files).slice(0, remaining)
     setUploadingPhoto(true)
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const data = await res.json()
-      if (res.ok) {
-        setForm((prev) => ({ ...prev, imageUrl: data.url }))
-        toast({ title: 'Foto subida' })
-      } else {
-        toast({ title: 'Error', description: data.error, variant: 'destructive' })
-      }
-    } catch {
-      toast({ title: 'Error de red', variant: 'destructive' })
+      // Subir todas en paralelo
+      const uploads = await Promise.all(
+        toUpload.map(async (file) => {
+          const fd = new FormData()
+          fd.append('file', file)
+          const res = await fetch('/api/upload', { method: 'POST', body: fd })
+          const data = await res.json()
+          if (res.ok) return data.url as string
+          throw new Error(data.error || 'Error')
+        })
+      )
+      setForm((prev) => ({
+        ...prev,
+        images: [...prev.images, ...uploads],
+        imageUrl: prev.imageUrl || uploads[0] || '', // compat: primera foto
+      }))
+      toast({ title: `${uploads.length} foto(s) subida(s)` })
+    } catch (err: any) {
+      toast({ title: 'Error al subir', description: err?.message || 'Revisa tu conexión', variant: 'destructive' })
     } finally {
       setUploadingPhoto(false)
-      // Limpiar input para poder subir la misma foto otra vez
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
+  }
+
+  const removeImage = (idx: number) => {
+    setForm((prev) => {
+      const newImages = prev.images.filter((_, i) => i !== idx)
+      return { ...prev, images: newImages, imageUrl: newImages[0] || '' }
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -88,6 +109,7 @@ export default function PublishModal({
           price: Number(form.price),
           contactWhatsapp: form.contactWhatsapp || null,
           imageUrl: form.imageUrl || null,
+          images: form.images,
         }),
       })
       const data = await res.json()
@@ -100,7 +122,7 @@ export default function PublishModal({
       setForm({
         type: 'venta', title: '', description: '', price: '',
         category: 'Alimentos', condition: 'usado', location: 'San Pedro',
-        imageUrl: '', contactName: session?.user?.name ?? '', contactPhone: '', contactWhatsapp: '',
+        imageUrl: '', images: [], contactName: session?.user?.name ?? '', contactPhone: '', contactWhatsapp: '',
         promoted: false,
         metaKm: '', metaYear: '', metaBrand: '', metaModel: '',
         metaAreaM2: '', metaBedrooms: '', metaBathrooms: '',
@@ -222,64 +244,58 @@ export default function PublishModal({
           )}
 
           <div>
-            <Label className="text-sm font-medium flex items-center gap-1 text-[#0a3d2e] mb-2"><ImageIcon className="h-3.5 w-3.5" /> Foto del producto (opcional)</Label>
+            <Label htmlFor="photo-upload" className="text-sm font-medium flex items-center gap-1 text-[#0a3d2e] mb-2">
+              <ImageIcon className="h-3.5 w-3.5" /> Fotos del producto (hasta 5, opcional)
+            </Label>
 
-            {/* Subir foto desde cámara/dispositivo */}
             <div className="flex flex-col gap-2">
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 capture="environment"
                 ref={(el) => { fileInputRef.current = el }}
                 onChange={handleFileUpload}
                 className="hidden"
                 id="photo-upload"
               />
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingPhoto}
-                  className="flex-1 border-[#0a3d2e]/15 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-xl h-11 gap-2"
-                >
-                  {uploadingPhoto ? 'Subiendo...' : (<>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingPhoto || form.images.length >= 5}
+                className="w-full border-[#0a3d2e]/15 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-xl h-11 gap-2"
+              >
+                {uploadingPhoto ? 'Subiendo...' : (
+                  <>
                     <Camera className="h-4 w-4" />
-                    <span className="text-sm font-semibold">Tomar / subir foto</span>
-                  </>)}
-                </Button>
-                {form.imageUrl && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setForm({ ...form, imageUrl: '' })}
-                    className="text-red-600 hover:bg-red-50 rounded-xl h-11 w-11 shrink-0"
-                    aria-label="Quitar foto"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
+                    <span className="text-sm font-semibold">
+                      {form.images.length === 0 ? 'Tomar o subir fotos' : `Agregar más fotos (${form.images.length}/5)`}
+                    </span>
+                  </>
                 )}
-              </div>
-              {form.imageUrl && (
-                <div className="relative aspect-video rounded-xl overflow-hidden border border-[#0a3d2e]/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={form.imageUrl} alt="Vista previa" className="w-full h-full object-cover" />
+              </Button>
+              {form.images.length > 0 && (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {form.images.map((img, idx) => (
+                    <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-[#0a3d2e]/10 group">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" />
+                      {idx === 0 && (
+                        <span className="absolute top-1 left-1 bg-[#1a6b4a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">Portada</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        className="absolute top-1 right-1 h-6 w-6 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-red-600 hover:bg-white transition-colors"
+                        aria-label={`Quitar foto ${idx + 1}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
-              {/* Opción avanzada: pegar URL */}
-              <details className="text-xs">
-                <summary className="text-[#0a3d2e]/60 cursor-pointer hover:text-[#0a3d2e] select-none">
-                  O pegar URL de imagen externa
-                </summary>
-                <Input
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://..."
-                  className="mt-2 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
-                />
-              </details>
             </div>
           </div>
 

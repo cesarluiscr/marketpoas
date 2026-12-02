@@ -27,6 +27,7 @@ import {
   LocateFixed,
   Bookmark,
   RefreshCw,
+  Camera,
 } from 'lucide-react'
 import {
   CATEGORIES,
@@ -327,6 +328,7 @@ function CategoryChip({ active, onClick, label, icon }: { active: boolean; onCli
 function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, session }: any) {
   const isVenta = listing.type === 'venta'
   const isPromoted = listing.promoted && listing.promotedUntil && new Date(listing.promotedUntil) > new Date()
+  const photoCount = (Array.isArray(listing.images) ? listing.images.length : 0) || (listing.imageUrl ? 1 : 0)
   const handleFavClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (!session) return
@@ -357,6 +359,14 @@ function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, ses
           <img src={listing.imageUrl} alt={listing.title} className="relative w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} onLoad={(e) => { const t = e.target as HTMLImageElement; const fb = t.previousElementSibling as HTMLElement; if (fb) fb.style.opacity = '0' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
         ) : null}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
+        {/* Badge de contador de fotos (si hay mas de 1) */}
+        {photoCount > 1 && (
+          <div className="absolute top-2.5 right-2.5 pointer-events-none">
+            <Badge className="bg-black/70 text-white backdrop-blur border-0 px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-0.5">
+              <Camera className="h-2.5 w-2.5" aria-hidden="true" /> {photoCount}
+            </Badge>
+          </div>
+        )}
         <div className="absolute top-2.5 left-2.5">
           <Badge className={`border-0 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm backdrop-blur ${isVenta ? 'bg-[#1a6b4a]/95 text-white hover:bg-[#1a6b4a]' : 'bg-[#c2185b]/95 text-white hover:bg-[#c2185b]'}`}>
             {isVenta ? 'Se vende' : 'Se compra'}

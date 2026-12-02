@@ -134,6 +134,7 @@ export async function POST(request: NextRequest) {
       condition,
       location,
       imageUrl,
+      images, // array de hasta 5 data URLs
       contactName,
       contactPhone,
       contactWhatsapp,
@@ -144,6 +145,18 @@ export async function POST(request: NextRequest) {
       // Negociación e intercambio
       negotiable, exchangeFor,
     } = body
+
+    // Validar galeria de imagenes (max 5, deben ser data URLs)
+    let gallery: string[] = []
+    if (Array.isArray(images)) {
+      gallery = images
+        .filter((img: any) => typeof img === 'string' && img.startsWith('data:image/'))
+        .slice(0, 5)
+    }
+    // imageUrl (legacy, primera foto) se agrega al inicio si esta y no esta en images
+    if (imageUrl && typeof imageUrl === 'string' && imageUrl.startsWith('data:image/') && !gallery.includes(imageUrl)) {
+      gallery = [imageUrl, ...gallery].slice(0, 5)
+    }
 
     if (!type || !['venta', 'compra'].includes(type)) {
       return NextResponse.json({ error: 'Tipo inválido' }, { status: 400 })
@@ -178,7 +191,8 @@ export async function POST(request: NextRequest) {
         location: location ?? 'Poás',
         lat: coords.lat + (Math.random() - 0.5) * 0.012, // dispersión
         lng: coords.lng + (Math.random() - 0.5) * 0.012,
-        imageUrl: imageUrl ?? null,
+        imageUrl: gallery[0] ?? null, // primera foto como preview (compat)
+        images: gallery,               // galeria completa
         contactName: contactName.trim(),
         contactPhone: contactPhone.trim(),
         contactWhatsapp: contactWhatsapp?.trim() ?? null,

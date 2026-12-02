@@ -12,6 +12,7 @@ import {
   MapPin, Tag, Phone, MessageCircle, MessageSquare, Sprout,
   Heart, Share2, Star, Eye, Send, TrendingDown, Sparkles, TrendingUp,
   Info, Package, Hash, Calendar, Clock, BadgeCheck, Flag, Gauge, Ruler, Bed, Bath, Weight,
+  X, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, CATEGORY_FIELDS, type Listing } from '@/lib/market'
 import { useToast } from '@/hooks/use-toast'
@@ -43,6 +44,13 @@ export default function ListingDetailModal({
   const { toast } = useToast()
   const isVenta = listing.type === 'venta'
   const [imgError, setImgError] = useState(false)
+  const [activeImgIdx, setActiveImgIdx] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  // Galeria de imagenes: combinar images[] con imageUrl legacy
+  const gallery: string[] = Array.isArray((listing as any).images) && (listing as any).images.length > 0
+    ? (listing as any).images
+    : (listing.imageUrl ? [listing.imageUrl] : [])
+  const hasGallery = gallery.length > 0
   const [favorited, setFavorited] = useState(isFavorite || false)
   const [views, setViews] = useState(listing.views || 0)
   const [favoritedCount, setFavoritedCount] = useState(0)
@@ -267,15 +275,55 @@ export default function ListingDetailModal({
         >
           <DialogTitle className="sr-only">{listing.title}</DialogTitle>
           <div className="overflow-y-auto max-h-[90vh] fancy-scroll">
-            {/* Imagen */}
+            {/* Imagen / Galeria */}
             <div className="aspect-[4/3] bg-gradient-to-br from-[#fdf9ee] to-[#f5e8d0] relative">
               <div className="absolute inset-0 flex items-center justify-center text-7xl transition-opacity">
                 <span className="opacity-60">{CATEGORY_ICONS[listing.category] ?? '📦'}</span>
               </div>
-              {listing.imageUrl && !imgError ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={listing.imageUrl} alt={listing.title} className="relative w-full h-full object-cover" onError={() => setImgError(true)} />
+              {hasGallery && !imgError ? (
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  className="absolute inset-0 w-full h-full"
+                  aria-label="Ver imagen ampliada"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={gallery[activeImgIdx]}
+                    alt={`${listing.title} - foto ${activeImgIdx + 1}`}
+                    className="relative w-full h-full object-cover"
+                    onError={() => setImgError(true)}
+                  />
+                </button>
               ) : null}
+
+              {/* Contador de fotos */}
+              {hasGallery && gallery.length > 1 && (
+                <div className="absolute top-3 right-3 z-10 pointer-events-none">
+                  <Badge className="bg-black/70 text-white backdrop-blur border-0 px-2.5 py-1 rounded-full text-xs font-semibold">
+                    {activeImgIdx + 1} / {gallery.length}
+                  </Badge>
+                </div>
+              )}
+
+              {/* Thumbnails */}
+              {hasGallery && gallery.length > 1 && (
+                <div className="absolute bottom-3 left-3 right-3 flex gap-2 overflow-x-auto no-scrollbar z-10">
+                  {gallery.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setActiveImgIdx(idx) }}
+                      className={`h-12 w-12 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${idx === activeImgIdx ? 'border-white shadow-md scale-105' : 'border-white/50 opacity-70 hover:opacity-100'}`}
+                      aria-label={`Ver foto ${idx + 1}`}
+                      aria-current={idx === activeImgIdx ? 'true' : undefined}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={img} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="absolute top-3 left-3">
                 <Badge className={`border-0 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm backdrop-blur ${isVenta ? 'bg-[#1a6b4a]/95 text-white hover:bg-[#1a6b4a]' : 'bg-[#c2185b]/95 text-white hover:bg-[#c2185b]'}`}>
@@ -618,6 +666,56 @@ export default function ListingDetailModal({
         listingTitle={listing.title}
         onSubmit={handleReportSubmit}
       />
+
+      {/* Lightbox: ver imagen ampliada */}
+      {lightboxOpen && hasGallery && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+          onClick={() => setLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Imagen ampliada"
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false) }}
+            className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+            aria-label="Cerrar"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={gallery[activeImgIdx]}
+            alt={`${listing.title} - foto ${activeImgIdx + 1}`}
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          {gallery.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setActiveImgIdx((prev) => (prev - 1 + gallery.length) % gallery.length) }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+                aria-label="Anterior"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setActiveImgIdx((prev) => (prev + 1) % gallery.length) }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+                aria-label="Siguiente"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/90 text-sm font-medium">
+                {activeImgIdx + 1} / {gallery.length}
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </>
   )
 }

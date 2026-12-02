@@ -97,6 +97,7 @@ model Listing {
   lat         Float?
   lng         Float?
   imageUrl    String?
+  images      String[] @default([])  // Galeria de hasta 5 imagenes (data URLs)
   contactName String
   contactPhone String
   contactWhatsapp String?
