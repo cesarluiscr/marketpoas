@@ -17,6 +17,15 @@ model User {
   image     String?
   phone     String?
   emailVerified DateTime?
+  // Email verification + password reset (F10 + F11)
+  emailVerifyCode     String?   // codigo de 6 digitos
+  emailVerifyExpires DateTime?
+  passwordResetCode     String?   // codigo de 6 digitos para reset
+  passwordResetExpires  DateTime?
+  // Verificacion de telefono (F9)
+  phoneVerified    Boolean @default(false)
+  phoneVerifyCode     String?
+  phoneVerifyExpires  DateTime?
   // Rol y contraseña (solo admin tiene password)
   role           String   @default("vecino") // vecino | admin
   passwordHash   String?
@@ -340,4 +349,16 @@ model Notification {
 
   @@index([userId, read])
   @@index([createdAt])
+}
+
+// Bloqueo de usuarios: A bloquea a B; B no puede chatear ni ver anuncios de A
+model UserBlock {
+  id          String   @id @default(cuid())
+  blockerId   String   // quien bloquea
+  blockedId   String   // a quien bloquea
+  createdAt   DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
 }

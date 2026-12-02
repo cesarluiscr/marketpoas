@@ -16,7 +16,7 @@ import { usePushNotifications } from '@/hooks/use-push-notifications'
 import {
   MapPin, Trash2, CircleDot, CheckCircle2, PauseCircle,
   RefreshCw, Sparkles, TrendingDown, Eye, Heart, Bookmark,
-  X, Search, KeyRound, EyeOff, Bell, BellOff,
+  X, Search, KeyRound, EyeOff, Bell, BellOff, Mail, Phone, BadgeCheck,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, type Listing } from '@/lib/market'
 
@@ -84,6 +84,154 @@ export default function MineTab({
     fetchPasswordStatus()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.id])
+
+  // Estado de verificaciones de email y telefono
+  const [emailVerified, setEmailVerified] = useState<boolean | null>(null)
+  const [phoneVerified, setPhoneVerified] = useState<boolean>(false)
+  const [phone, setPhone] = useState<string>('')
+  const [verifyEmailLoading, setVerifyEmailLoading] = useState(false)
+  const [emailCodeInput, setEmailCodeInput] = useState('')
+  const [emailCodeSent, setEmailCodeSent] = useState(false)
+  const [emailDevCode, setEmailDevCode] = useState<string | null>(null)
+  const [emailConfirmLoading, setEmailConfirmLoading] = useState(false)
+  const [phoneInput, setPhoneInput] = useState('')
+  const [phoneCodeInput, setPhoneCodeInput] = useState('')
+  const [phoneCodeSent, setPhoneCodeSent] = useState(false)
+  const [phoneDevCode, setPhoneDevCode] = useState<string | null>(null)
+  const [phoneLoading, setPhoneLoading] = useState(false)
+  const [phoneConfirmLoading, setPhoneConfirmLoading] = useState(false)
+
+  const fetchVerifications = async () => {
+    if (!session?.user) return
+    try {
+      // /api/me ya devuelve emailVerified y phoneVerified
+      const meRes = await fetch('/api/me')
+      if (meRes.ok) {
+        const me = await meRes.json()
+        setEmailVerified(!!me.user?.emailVerified)
+        setPhoneVerified(!!me.user?.phoneVerified)
+        setPhone(me.user?.phone || '')
+      }
+    } catch {}
+  }
+
+  useEffect(() => {
+    fetchVerifications()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id])
+
+  const handleSendEmailCode = async () => {
+    setVerifyEmailLoading(true)
+    try {
+      const res = await fetch('/api/auth/verify-email', { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo enviar', description: data.error, variant: 'destructive' })
+        return
+      }
+      setEmailCodeSent(true)
+      if (data.devCode) {
+        setEmailDevCode(data.devCode)
+        toast({ title: 'Modo demo', description: `Tu código es: ${data.devCode}` })
+      } else {
+        toast({ title: 'Email enviado', description: 'Revisa tu bandeja de entrada' })
+      }
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setVerifyEmailLoading(false)
+    }
+  }
+
+  const handleConfirmEmail = async () => {
+    if (emailCodeInput.length !== 6) {
+      toast({ title: 'Código inválido', variant: 'destructive' })
+      return
+    }
+    setEmailConfirmLoading(true)
+    try {
+      const res = await fetch('/api/auth/verify-email', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: emailCodeInput }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo verificar', description: data.error, variant: 'destructive' })
+        return
+      }
+      toast({ title: 'Email verificado ✅' })
+      setEmailVerified(true)
+      setEmailCodeInput('')
+      setEmailCodeSent(false)
+      setEmailDevCode(null)
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setEmailConfirmLoading(false)
+    }
+  }
+
+  const handleSendPhoneCode = async () => {
+    if (!phoneInput || phoneInput.length < 8) {
+      toast({ title: 'Número inválido', description: 'Escribe tu teléfono (mínimo 8 dígitos)', variant: 'destructive' })
+      return
+    }
+    setPhoneLoading(true)
+    try {
+      const res = await fetch('/api/me/phone/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: phoneInput }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo enviar', description: data.error, variant: 'destructive' })
+        return
+      }
+      setPhoneCodeSent(true)
+      if (data.devCode) {
+        setPhoneDevCode(data.devCode)
+        toast({ title: 'Modo demo', description: `Tu código es: ${data.devCode}` })
+      } else {
+        toast({ title: 'SMS enviado' })
+      }
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setPhoneLoading(false)
+    }
+  }
+
+  const handleConfirmPhone = async () => {
+    if (phoneCodeInput.length !== 6) {
+      toast({ title: 'Código inválido', variant: 'destructive' })
+      return
+    }
+    setPhoneConfirmLoading(true)
+    try {
+      const res = await fetch('/api/me/phone/verify', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: phoneCodeInput }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo verificar', description: data.error, variant: 'destructive' })
+        return
+      }
+      toast({ title: 'Teléfono verificado ✅' })
+      setPhoneVerified(true)
+      setPhone(phoneInput)
+      setPhoneCodeInput('')
+      setPhoneCodeSent(false)
+      setPhoneDevCode(null)
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setPhoneConfirmLoading(false)
+    }
+  }
 
   const openChangePassword = () => {
     setCpCurrent('')
@@ -325,6 +473,159 @@ export default function MineTab({
           </Button>
         </div>
       </div>
+
+      {/* Verificaciones de email y telefono */}
+      {(emailVerified === false || !phoneVerified) && (
+        <div className="mb-4 grid sm:grid-cols-2 gap-3">
+          {/* Verificar email */}
+          {emailVerified === false && (
+            <Card className="p-3 border-amber-200 rounded-2xl bg-amber-50">
+              <div className="flex items-start gap-2.5">
+                <Mail className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm text-[#0a3d2e]">Verifica tu email</div>
+                  <p className="text-xs text-[#0a3d2e]/70 mt-0.5">
+                    Recibe un código por email y verifica tu cuenta para mayor confianza.
+                  </p>
+                  {!emailCodeSent ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleSendEmailCode}
+                      disabled={verifyEmailLoading}
+                      className="mt-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white h-8 text-xs"
+                    >
+                      {verifyEmailLoading ? 'Enviando...' : 'Enviar código'}
+                    </Button>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={emailCodeInput}
+                        onChange={(e) => setEmailCodeInput(e.target.value.replace(/\D/g, ''))}
+                        placeholder="Código de 6 dígitos"
+                        aria-label="Código de verificación de email"
+                        className="rounded-xl border-amber-300 focus-visible:ring-amber-500 tracking-widest text-center"
+                      />
+                      {emailDevCode && (
+                        <p className="text-[11px] text-amber-700 font-semibold">Código demo: {emailDevCode}</p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleConfirmEmail}
+                          disabled={emailConfirmLoading}
+                          className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs flex-1"
+                        >
+                          {emailConfirmLoading ? 'Verificando...' : 'Verificar'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={handleSendEmailCode}
+                          disabled={verifyEmailLoading}
+                          className="rounded-xl border-amber-300 text-amber-700 h-8 text-xs"
+                        >
+                          Reenviar
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Verificar telefono */}
+          {!phoneVerified && (
+            <Card className="p-3 border-[#1a6b4a]/30 rounded-2xl bg-[#1a6b4a]/5">
+              <div className="flex items-start gap-2.5">
+                <Phone className="h-5 w-5 text-[#1a6b4a] shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm text-[#0a3d2e]">Verifica tu teléfono</div>
+                  <p className="text-xs text-[#0a3d2e]/70 mt-0.5">
+                    Recibe un código por SMS y verifica tu teléfono.
+                  </p>
+                  {!phoneCodeSent ? (
+                    <div className="mt-2 space-y-2">
+                      <Input
+                        type="tel"
+                        value={phoneInput}
+                        onChange={(e) => setPhoneInput(e.target.value)}
+                        placeholder={phone || '8888-8888'}
+                        aria-label="Número de teléfono"
+                        className="rounded-xl border-[#1a6b4a]/30 focus-visible:ring-[#1a6b4a]"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleSendPhoneCode}
+                        disabled={phoneLoading}
+                        className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs"
+                      >
+                        {phoneLoading ? 'Enviando...' : 'Enviar código SMS'}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={phoneCodeInput}
+                        onChange={(e) => setPhoneCodeInput(e.target.value.replace(/\D/g, ''))}
+                        placeholder="Código de 6 dígitos"
+                        aria-label="Código de verificación SMS"
+                        className="rounded-xl border-[#1a6b4a]/30 focus-visible:ring-[#1a6b4a] tracking-widest text-center"
+                      />
+                      {phoneDevCode && (
+                        <p className="text-[11px] text-[#1a6b4a] font-semibold">Código demo: {phoneDevCode}</p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleConfirmPhone}
+                          disabled={phoneConfirmLoading}
+                          className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs flex-1"
+                        >
+                          {phoneConfirmLoading ? 'Verificando...' : 'Verificar'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={handleSendPhoneCode}
+                          disabled={phoneLoading}
+                          className="rounded-xl border-[#1a6b4a]/30 text-[#1a6b4a] h-8 text-xs"
+                        >
+                          Reenviar
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Badges de ya verificados */}
+          {emailVerified && (
+            <div className="flex items-center gap-2 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-xl px-3 py-2">
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Email verificado
+            </div>
+          )}
+          {phoneVerified && phone && (
+            <div className="flex items-center gap-2 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-xl px-3 py-2">
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Teléfono verificado ({phone})
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Sub-tabs */}
       <div className="flex gap-1 mb-6 bg-[#0a3d2e]/5 rounded-xl p-1 overflow-x-auto no-scrollbar">

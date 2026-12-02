@@ -12,7 +12,7 @@ import {
   MapPin, Tag, Phone, MessageCircle, MessageSquare, Sprout,
   Heart, Share2, Star, Eye, Send, TrendingDown, Sparkles, TrendingUp,
   Info, Package, Hash, Calendar, Clock, BadgeCheck, Flag, Gauge, Ruler, Bed, Bath, Weight,
-  X, ChevronLeft, ChevronRight,
+  X, ChevronLeft, ChevronRight, Ban,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, CATEGORY_FIELDS, type Listing } from '@/lib/market'
 import { useToast } from '@/hooks/use-toast'
@@ -52,6 +52,8 @@ export default function ListingDetailModal({
     : (listing.imageUrl ? [listing.imageUrl] : [])
   const hasGallery = gallery.length > 0
   const [favorited, setFavorited] = useState(isFavorite || false)
+  const [blocked, setBlocked] = useState(false)
+  const [blockLoading, setBlockLoading] = useState(false)
   const [views, setViews] = useState(listing.views || 0)
   const [favoritedCount, setFavoritedCount] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
@@ -106,6 +108,39 @@ export default function ListingDetailModal({
   useEffect(() => {
     setFavorited(isFavorite || false)
   }, [isFavorite])
+
+  // Cargar estado de bloqueo del vendedor
+  useEffect(() => {
+    if (!open || !session?.user || isOwner) return
+    fetch(`/api/users/${listing.userId}/block`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => { if (data) setBlocked(!!data.blocked) })
+      .catch(() => {})
+  }, [open, session?.user, listing.userId, isOwner])
+
+  const handleToggleBlock = async () => {
+    if (blockLoading) return
+    setBlockLoading(true)
+    try {
+      const method = blocked ? 'DELETE' : 'POST'
+      const res = await fetch(`/api/users/${listing.userId}/block`, { method })
+      if (res.ok) {
+        setBlocked(!blocked)
+        toast({
+          title: blocked ? 'Usuario desbloqueado' : 'Usuario bloqueado',
+          description: blocked
+            ? 'Ya puedes chatear con esta persona otra vez.'
+            : 'Esta persona no podrá chatear contigo ni ver tus anuncios.',
+        })
+      } else {
+        toast({ title: 'No se pudo bloquear', variant: 'destructive' })
+      }
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setBlockLoading(false)
+    }
+  }
 
   const whatsappMsg = encodeURIComponent(
     `Hola ${listing.contactName}, vi tu anuncio "${listing.title}" en MarketPoás (${formatCRCFull(listing.price)}). ¿Sigue disponible?`
@@ -631,14 +666,25 @@ export default function ListingDetailModal({
 
                 {/* Botón denunciar anuncio */}
                 {!isOwner && (
-                  <button
-                    onClick={() => setShowReport(true)}
-                    className="w-full flex items-center justify-center gap-1.5 text-[11px] text-[#0a3d2e]/40 hover:text-red-600 py-2 mt-1 transition-colors"
-                    aria-label="Denunciar anuncio"
-                  >
-                    <Flag className="h-3 w-3" />
-                    Denunciar anuncio
-                  </button>
+                  <>
+                    <button
+                      onClick={() => setShowReport(true)}
+                      className="w-full flex items-center justify-center gap-1.5 text-[11px] text-[#0a3d2e]/40 hover:text-red-600 py-2 mt-1 transition-colors"
+                      aria-label="Denunciar anuncio"
+                    >
+                      <Flag className="h-3 w-3" />
+                      Denunciar anuncio
+                    </button>
+                    <button
+                      onClick={handleToggleBlock}
+                      disabled={blockLoading}
+                      className="w-full flex items-center justify-center gap-1.5 text-[11px] text-[#0a3d2e]/40 hover:text-[#0a3d2e] py-1 transition-colors disabled:opacity-50"
+                      aria-label={blocked ? 'Desbloquear vendedor' : 'Bloquear vendedor'}
+                    >
+                      <Ban className="h-3 w-3" />
+                      {blockLoading ? 'Procesando...' : blocked ? 'Desbloquear vendedor' : 'Bloquear vendedor'}
+                    </button>
+                  </>
                 )}
               </div>
             </div>

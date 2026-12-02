@@ -82,6 +82,103 @@ export default function LoginModal({
   const [adminPassword, setAdminPassword] = useState('')
   const [adminSubmitting, setAdminSubmitting] = useState(false)
 
+  // Campos recuperar contraseña (2 pasos)
+  const [recoverStep, setRecoverStep] = useState<1 | 2>(1)
+  const [recoverEmail, setRecoverEmail] = useState('')
+  const [recoverCode, setRecoverCode] = useState('')
+  const [recoverNewPass, setRecoverNewPass] = useState('')
+  const [recoverNewPass2, setRecoverNewPass2] = useState('')
+  const [recoverSubmitting, setRecoverSubmitting] = useState(false)
+  const [devCode, setDevCode] = useState<string | null>(null)  // codigo demo (sin Resend)
+
+  // Campos verificar email (en Mi cuenta)
+  // (manejado en MineTab)
+
+  const resetRecover = () => {
+    setRecoverStep(1)
+    setRecoverEmail('')
+    setRecoverCode('')
+    setRecoverNewPass('')
+    setRecoverNewPass2('')
+    setDevCode(null)
+  }
+
+  const handleRecoverRequest = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!recoverEmail.trim()) {
+      toast({ title: 'Email requerido', variant: 'destructive' })
+      return
+    }
+    setRecoverSubmitting(true)
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: recoverEmail.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo procesar', description: data.error, variant: 'destructive' })
+        return
+      }
+      setRecoverStep(2)
+      if (data.devCode) {
+        setDevCode(data.devCode)
+        toast({
+          title: 'Modo demo',
+          description: `Tu código es: ${data.devCode} (en producción se enviaría por email)`,
+        })
+      } else {
+        toast({ title: 'Email enviado', description: 'Revisa tu bandeja de entrada' })
+      }
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setRecoverSubmitting(false)
+    }
+  }
+
+  const handleRecoverConfirm = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (recoverCode.length !== 6) {
+      toast({ title: 'Código inválido', description: 'Debe ser de 6 dígitos', variant: 'destructive' })
+      return
+    }
+    if (recoverNewPass.length < 6) {
+      toast({ title: 'Contraseña muy corta', description: 'Mínimo 6 caracteres', variant: 'destructive' })
+      return
+    }
+    if (recoverNewPass !== recoverNewPass2) {
+      toast({ title: 'Las contraseñas no coinciden', variant: 'destructive' })
+      return
+    }
+    setRecoverSubmitting(true)
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: recoverEmail.trim(),
+          code: recoverCode,
+          newPassword: recoverNewPass,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        toast({ title: 'No se pudo restablecer', description: data.error, variant: 'destructive' })
+        return
+      }
+      toast({ title: 'Contraseña restablecida', description: 'Ya puedes iniciar sesión' })
+      resetRecover()
+      setMode('login')
+      setLoginEmail(recoverEmail)
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setRecoverSubmitting(false)
+    }
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!loginEmail.trim()) {
@@ -295,29 +392,105 @@ export default function LoginModal({
         {/* Vista RECUPERAR contraseña */}
         {mode === 'recover' && (
           <div className="space-y-3">
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
-              <div className="flex items-start gap-2.5">
-                <KeyRound className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-                <div className="text-sm text-[#0a3d2e]/80 space-y-2">
-                  <p className="font-semibold text-[#0a3d2e]">¿Olvidaste tu contraseña?</p>
-                  <p>1. Contacta al administrador de MarketPoás por teléfono o WhatsApp.</p>
-                  <p>2. El administrador le asignará una contraseña temporal a tu cuenta desde su panel.</p>
-                  <p>3. Entra con esa contraseña temporal y cámbiala en <strong>«Mi cuenta → Cambiar contraseña»</strong>.</p>
+            {recoverStep === 1 ? (
+              <form onSubmit={handleRecoverRequest} className="space-y-3">
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                  <div className="flex items-start gap-2.5">
+                    <KeyRound className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-xs text-[#0a3d2e]/80">
+                      Escribe tu email y te enviaremos un código de 6 dígitos para restablecer tu contraseña.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="bg-[#0a3d2e]/5 rounded-2xl p-3 text-xs text-[#0a3d2e]/70">
-              Consejo: crea una contraseña fácil de recordar para ti, pero difícil de adivinar para otros. Usa letras, números y símbolos.
-            </div>
-            <DialogFooter>
-              <Button
-                type="button"
-                onClick={() => setMode('login')}
-                className="w-full bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl shadow-volcano"
-              >
-                Volver a iniciar sesión
-              </Button>
-            </DialogFooter>
+                <div>
+                  <Label htmlFor="recoverEmail" className="text-sm font-medium text-[#0a3d2e]">Email de tu cuenta</Label>
+                  <Input
+                    id="recoverEmail"
+                    type="email"
+                    value={recoverEmail}
+                    onChange={(e) => setRecoverEmail(e.target.value)}
+                    placeholder="tu@correo.com"
+                    required
+                    autoFocus
+                    className="mt-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={recoverSubmitting}
+                  className="w-full bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl shadow-volcano"
+                >
+                  {recoverSubmitting ? 'Enviando...' : 'Enviar código'}
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleRecoverConfirm} className="space-y-3">
+                <div className="bg-[#1a6b4a]/10 border border-[#1a6b4a]/30 rounded-2xl p-3">
+                  <p className="text-xs text-[#0a3d2e]/80">
+                    Te enviamos un código a <strong>{recoverEmail}</strong>.
+                    {devCode && (
+                      <span className="block mt-1.5 text-amber-700 font-semibold">Código demo: {devCode}</span>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <Label htmlFor="recoverCode" className="text-sm font-medium text-[#0a3d2e]">Código de 6 dígitos</Label>
+                  <Input
+                    id="recoverCode"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={recoverCode}
+                    onChange={(e) => setRecoverCode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="123456"
+                    required
+                    autoFocus
+                    className="mt-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a] tracking-widest text-center text-lg"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="recoverNewPass" className="text-sm font-medium text-[#0a3d2e]">Nueva contraseña</Label>
+                  <Input
+                    id="recoverNewPass"
+                    type="password"
+                    value={recoverNewPass}
+                    onChange={(e) => setRecoverNewPass(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    required
+                    minLength={6}
+                    className="mt-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="recoverNewPass2" className="text-sm font-medium text-[#0a3d2e]">Confirmar nueva contraseña</Label>
+                  <Input
+                    id="recoverNewPass2"
+                    type="password"
+                    value={recoverNewPass2}
+                    onChange={(e) => setRecoverNewPass2(e.target.value)}
+                    placeholder="Repite la nueva contraseña"
+                    required
+                    minLength={6}
+                    className="mt-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={recoverSubmitting}
+                  className="w-full bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl shadow-volcano"
+                >
+                  {recoverSubmitting ? 'Restableciendo...' : 'Restablecer contraseña'}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setRecoverStep(1)}
+                  className="w-full text-xs text-[#0a3d2e]/60 hover:underline"
+                >
+                  ← Volver a escribir el email
+                </button>
+              </form>
+            )}
           </div>
         )}
 

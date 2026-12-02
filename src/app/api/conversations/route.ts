@@ -88,6 +88,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No puedes chatear con tu propio anuncio' }, { status: 400 })
     }
 
+    // Verificar bloqueos (en cualquier direccion)
+    const iBlocked = await db.userBlock.findUnique({
+      where: { blockerId_blockedId: { blockerId: userId, blockedId: otherUserId } },
+    })
+    const blockedMe = await db.userBlock.findUnique({
+      where: { blockerId_blockedId: { blockerId: otherUserId, blockedId: userId } },
+    })
+    if (iBlocked) {
+      return NextResponse.json({ error: 'Bloqueaste a este usuario. Desbloquéalo para chatear.' }, { status: 403 })
+    }
+    if (blockedMe) {
+      return NextResponse.json({ error: 'Este usuario no está disponible para chat.' }, { status: 403 })
+    }
+
     // Buscar o crear conversación (única por listing + par de usuarios)
     let conv = await db.conversation.findUnique({
       where: {
