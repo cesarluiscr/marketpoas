@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
+import { formatCRCFull } from '@/lib/market'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,6 +60,15 @@ export async function POST(request: NextRequest) {
         message: message?.trim() || null,
       },
     })
+
+    // Notificar al dueno del anuncio
+    await notify(listing.userId, {
+      type: 'offer',
+      title: 'Nueva oferta recibida',
+      body: `${formatCRCFull(Number(amount))} en "${listing.title}"`,
+      link: `/?listing=${listingId}`,
+    })
+
     return NextResponse.json({ offer }, { status: 201 })
   } catch (error) {
     console.error('Error creating offer:', error)

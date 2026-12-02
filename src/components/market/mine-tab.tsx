@@ -12,10 +12,11 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog'
 import { useToast } from '@/hooks/use-toast'
+import { usePushNotifications } from '@/hooks/use-push-notifications'
 import {
   MapPin, Trash2, CircleDot, CheckCircle2, PauseCircle,
   RefreshCw, Sparkles, TrendingDown, Eye, Heart, Bookmark,
-  X, Search, KeyRound, EyeOff,
+  X, Search, KeyRound, EyeOff, Bell, BellOff,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, type Listing } from '@/lib/market'
 
@@ -47,6 +48,7 @@ export default function MineTab({
   session, onDelete, onStatusChange, onLogin,
 }: any) {
   const { toast } = useToast()
+  const push = usePushNotifications(session)
   const [myListings, setMyListings] = useState<Listing[]>([])
   const [favoriteListings, setFavoriteListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
@@ -289,14 +291,39 @@ export default function MineTab({
           <h2 className="text-xl font-bold text-[#0a3d2e]">Mi cuenta</h2>
           <p className="text-sm text-[#0a3d2e]/60">Administra tus anuncios, favoritos, ofertas y búsquedas guardadas</p>
         </div>
-        <Button
-          variant="outline"
-          onClick={openChangePassword}
-          className="rounded-xl border-[#0a3d2e]/20 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 gap-1.5 shrink-0"
-        >
-          <KeyRound className="h-4 w-4" />
-          Cambiar contraseña
-        </Button>
+        <div className="flex gap-2 shrink-0">
+          {push.isSupported && (
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (push.isSubscribed) {
+                  await push.unsubscribe()
+                  toast({ title: 'Notificaciones desactivadas' })
+                } else {
+                  const ok = await push.subscribe()
+                  if (ok) {
+                    toast({ title: '¡Notificaciones activadas!', description: 'Te avisaremos de mensajes y ofertas' })
+                  } else {
+                    toast({ title: 'No se pudo activar', description: 'Revisa los permisos del navegador', variant: 'destructive' })
+                  }
+                }
+              }}
+              className="rounded-xl border-[#0a3d2e]/20 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 gap-1.5"
+              title={push.isSubscribed ? 'Desactivar notificaciones' : 'Activar notificaciones'}
+            >
+              {push.isSubscribed ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+              <span className="hidden sm:inline">{push.isSubscribed ? 'Notificaciones on' : 'Activar notif'}</span>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={openChangePassword}
+            className="rounded-xl border-[#0a3d2e]/20 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 gap-1.5"
+          >
+            <KeyRound className="h-4 w-4" />
+            <span className="hidden sm:inline">Cambiar contraseña</span>
+          </Button>
+        </div>
       </div>
 
       {/* Sub-tabs */}

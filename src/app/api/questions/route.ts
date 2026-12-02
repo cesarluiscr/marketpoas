@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +51,15 @@ export async function POST(request: NextRequest) {
       },
       include: { fromUser: { select: { id: true, name: true } } },
     })
+
+    // Notificar al dueno del anuncio
+    await notify(listing.userId, {
+      type: 'question',
+      title: 'Nueva pregunta en tu anuncio',
+      body: `"${questionBody.trim().slice(0, 80)}" en "${listing.title}"`,
+      link: `/?listing=${listingId}`,
+    })
+
     return NextResponse.json({ question: q }, { status: 201 })
   } catch (error) {
     console.error('Error creating question:', error)

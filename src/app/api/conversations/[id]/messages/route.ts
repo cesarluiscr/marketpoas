@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -116,6 +117,14 @@ export async function POST(
         }),
       })
     } catch {}
+
+    // Notificar al receptor (push + BD)
+    await notify(toUserId, {
+      type: 'message',
+      title: 'Nuevo mensaje',
+      body: msgBody.trim().slice(0, 100),
+      link: '/',
+    })
 
     return NextResponse.json({ message }, { status: 201 })
   } catch (error) {

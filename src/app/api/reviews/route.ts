@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,6 +45,15 @@ export async function POST(request: NextRequest) {
       update: { rating: Number(rating), comment: comment?.trim() || null },
       create: { fromUserId: userId, toUserId, rating: Number(rating), comment: comment?.trim() || null },
     })
+
+    // Notificar al usuario reseñado
+    await notify(toUserId, {
+      type: 'review',
+      title: `Nueva reseña: ${rating}★`,
+      body: comment?.trim()?.slice(0, 100) || 'Sin comentario',
+      link: '/',
+    })
+
     return NextResponse.json({ review }, { status: 201 })
   } catch (error) {
     console.error('Error creating review:', error)

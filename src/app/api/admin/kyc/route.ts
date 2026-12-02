@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +53,16 @@ export async function PATCH(request: NextRequest) {
       kycReviewedAt: new Date(),
       kycRejectReason: action === 'rechazado' ? (rejectReason || 'Rechazado por el administrador') : null,
     },
+  })
+
+  // Notificar al usuario
+  await notify(userId, {
+    type: 'system',
+    title: action === 'verificado' ? '✓ Identidad verificada' : 'Verificación rechazada',
+    body: action === 'verificado'
+      ? 'Tu cuenta fue verificada. Ahora puedes publicar y chatear con confianza.'
+      : (rejectReason || 'Rechazado por el administrador. Revisa tu cédula y vuelve a intentarlo.'),
+    link: '/',
   })
 
   return NextResponse.json({ ok: true, user: { id: updated.id, kycStatus: updated.kycStatus } })
