@@ -26,6 +26,7 @@ import {
   Heart,
   LocateFixed,
   Bookmark,
+  RefreshCw,
 } from 'lucide-react'
 import {
   CATEGORIES,
@@ -44,6 +45,7 @@ export default function HomeTab(props: any) {
     hasActiveFilters, clearFilters, onCardClick, onPublish,
     session, favoriteIds, onToggleFavorite,
     onNearMe,
+    hasMore, loadingMore, onLoadMore,
   } = props
 
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -201,6 +203,24 @@ export default function HomeTab(props: any) {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {listings.map((l: Listing, idx: number) => (<ListingCard key={l.id} listing={l} onClick={() => onCardClick(l)} index={idx} favorited={favoriteIds?.includes(l.id)} onToggleFavorite={onToggleFavorite} session={session} />))}
             </div>
+            {hasMore && (
+              <div className="flex justify-center mt-6">
+                <Button
+                  variant="outline"
+                  onClick={onLoadMore}
+                  disabled={loadingMore}
+                  className="rounded-xl border-[#0a3d2e]/20 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 gap-2"
+                >
+                  {loadingMore ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" /> Cargando...
+                    </>
+                  ) : (
+                    'Cargar más anuncios'
+                  )}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -334,7 +354,7 @@ function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, ses
         </div>
         {listing.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.imageUrl} alt={listing.title} className="relative w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onLoad={(e) => { const t = e.target as HTMLImageElement; const fb = t.previousElementSibling as HTMLElement; if (fb) fb.style.opacity = '0' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
+          <img src={listing.imageUrl} alt={listing.title} className="relative w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 4 ? 'high' : 'auto'} onLoad={(e) => { const t = e.target as HTMLImageElement; const fb = t.previousElementSibling as HTMLElement; if (fb) fb.style.opacity = '0' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
         ) : null}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
         <div className="absolute top-2.5 left-2.5">

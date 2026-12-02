@@ -113,6 +113,9 @@ function HomeContent() {
   const [activeMessages, setActiveMessages] = useState<Message[]>([])
   const socketRef = useRef<Socket | null>(null)
 
+  const [hasMoreListings, setHasMoreListings] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+
   const fetchListings = useCallback(async () => {
     setLoading(true)
     try {
@@ -122,16 +125,47 @@ function HomeContent() {
       if (locationFilter !== 'todas') params.set('location', locationFilter)
       if (searchQuery.trim()) params.set('search', searchQuery.trim())
       params.set('sort', sortBy)
+      params.set('limit', '20')
+      params.set('offset', '0')
       const res = await fetch(`/api/listings?${params.toString()}`)
       const data = await res.json()
-      if (res.ok) setListings(data.listings)
-      else toast({ title: 'Error', description: data.error, variant: 'destructive' })
+      if (res.ok) {
+        setListings(data.listings)
+        setHasMoreListings(!!data.hasMore)
+      } else {
+        toast({ title: 'Error', description: data.error, variant: 'destructive' })
+      }
     } catch {
       toast({ title: 'Error de red', variant: 'destructive' })
     } finally {
       setLoading(false)
     }
   }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, toast])
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMoreListings) return
+    setLoadingMore(true)
+    try {
+      const params = new URLSearchParams()
+      if (typeFilter !== 'todas') params.set('type', typeFilter)
+      if (categoryFilter !== 'todas') params.set('category', categoryFilter)
+      if (locationFilter !== 'todas') params.set('location', locationFilter)
+      if (searchQuery.trim()) params.set('search', searchQuery.trim())
+      params.set('sort', sortBy)
+      params.set('limit', '20')
+      params.set('offset', String(listings.length))
+      const res = await fetch(`/api/listings?${params.toString()}`)
+      const data = await res.json()
+      if (res.ok) {
+        setListings((prev) => [...prev, ...data.listings])
+        setHasMoreListings(!!data.hasMore)
+      }
+    } catch {
+      toast({ title: 'Error de red', variant: 'destructive' })
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, listings.length, loadingMore, hasMoreListings, toast])
 
   const fetchStats = useCallback(async () => {
     try {
@@ -615,6 +649,9 @@ function HomeContent() {
           onToggleFavorite={handleToggleFavorite}
           onNearMe={handleNearMe}
           onSaveSearch={handleSaveSearch}
+          hasMore={hasMoreListings}
+          loadingMore={loadingMore}
+          onLoadMore={loadMore}
         />
       )}
 

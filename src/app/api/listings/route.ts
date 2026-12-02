@@ -15,6 +15,7 @@ const DISTRICT_COORDS: Record<string, { lat: number; lng: number }> = {
 }
 
 // GET /api/listings - Listar anuncios con filtros opcionales
+// Soporta paginacion con ?limit=20&offset=0 (default: 0..50)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -25,6 +26,9 @@ export async function GET(request: NextRequest) {
     const minPrice = searchParams.get('minPrice')
     const maxPrice = searchParams.get('maxPrice')
     const sort = searchParams.get('sort') ?? 'recent'
+
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') ?? '20', 10) || 20, 1), 50)
+    const offset = Math.max(parseInt(searchParams.get('offset') ?? '0', 10) || 0, 0)
 
     const where: any = { status: 'activo' }
 
@@ -63,7 +67,9 @@ export async function GET(request: NextRequest) {
         if (sort === 'price_desc') return b.price - a.price
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       })
-      return NextResponse.json({ listings: filtered })
+      const paged = filtered.slice(offset, offset + limit + 1)
+      const hasMore = paged.length > limit
+      return NextResponse.json({ listings: paged.slice(0, limit), hasMore, total: filtered.length })
     }
 
     let orderBy: any = { createdAt: 'desc' }
@@ -85,16 +91,21 @@ export async function GET(request: NextRequest) {
       const regular = allListings.filter(
         (l) => !l.promoted || !l.promotedUntil || new Date(l.promotedUntil) <= now
       )
-      return NextResponse.json({ listings: [...promoted, ...regular] })
+      const combined = [...promoted, ...regular]
+      const paged = combined.slice(offset, offset + limit + 1)
+      const hasMore = paged.length > limit
+      return NextResponse.json({ listings: paged.slice(0, limit), hasMore, total: combined.length })
     }
 
     const listings = await db.listing.findMany({
       where,
       orderBy,
+      take: limit + 1,
+      skip: offset,
       include: { user: { select: { name: true, image: true } } },
     })
-
-    return NextResponse.json({ listings })
+    const hasMore = listings.length > limit
+    return NextResponse.json({ listings: listings.slice(0, limit), hasMore })
   } catch (error) {
     console.error('Error fetching listings:', error)
     return NextResponse.json(
