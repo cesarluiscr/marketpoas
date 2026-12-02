@@ -401,7 +401,7 @@ function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, ses
 function EmptyState({ hasFilters, onClear, onPublish }: { hasFilters: boolean; onClear: () => void; onPublish: () => void }) {
   return (
     <div className="text-center py-16 px-4">
-      <div className="relative inline-block mb-5">
+      <div className="relative inline-block mb-5" aria-hidden="true">
         <div className="text-6xl">🌋</div>
         <div className="absolute -top-1 -right-1 text-2xl animate-pulse">✨</div>
       </div>

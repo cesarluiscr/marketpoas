@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Dialog, DialogContent,
+  Dialog, DialogContent, DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -265,6 +265,7 @@ export default function ListingDetailModal({
           className="max-w-lg p-0 overflow-hidden gap-0 max-h-[90vh] rounded-3xl border-[#0a3d2e]/15"
           aria-describedby={undefined}
         >
+          <DialogTitle className="sr-only">{listing.title}</DialogTitle>
           <div className="overflow-y-auto max-h-[90vh] fancy-scroll">
             {/* Imagen */}
             <div className="aspect-[4/3] bg-gradient-to-br from-[#fdf9ee] to-[#f5e8d0] relative">
@@ -411,14 +412,16 @@ export default function ListingDetailModal({
                 {!isOwner && (
                   <form onSubmit={handleSubmitQuestion} className="flex gap-2">
                     <Input
+                      id="new-question-input"
                       value={newQuestion}
                       onChange={(e) => setNewQuestion(e.target.value)}
                       placeholder="Haz una pregunta pública..."
+                      aria-label="Haz una pregunta pública"
                       className="flex-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a] h-10"
                       maxLength={300}
                     />
-                    <Button type="submit" disabled={submittingQ || !newQuestion.trim()} size="icon" className="bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl h-10 w-10 shrink-0">
-                      <Send className="h-4 w-4" />
+                    <Button type="submit" disabled={submittingQ || !newQuestion.trim()} size="icon" aria-label="Enviar pregunta" className="bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white rounded-xl h-10 w-10 shrink-0">
+                      <Send className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </form>
                 )}
