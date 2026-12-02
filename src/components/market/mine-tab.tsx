@@ -123,7 +123,7 @@ export default function MineTab({
   const handleSendEmailCode = async () => {
     setVerifyEmailLoading(true)
     try {
-      const res = await fetch('/api/auth/verify-email', { method: 'POST' })
+      const res = await fetch('/api/email/verify', { method: 'POST' })
       const data = await res.json()
       if (!res.ok) {
         toast({ title: 'No se pudo enviar', description: data.error, variant: 'destructive' })
@@ -150,7 +150,7 @@ export default function MineTab({
     }
     setEmailConfirmLoading(true)
     try {
-      const res = await fetch('/api/auth/verify-email', {
+      const res = await fetch('/api/email/verify', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: emailCodeInput }),

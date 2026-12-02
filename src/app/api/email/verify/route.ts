@@ -6,7 +6,7 @@ import { generate6DigitCode, sendVerificationEmail } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
-// POST /api/auth/verify-email - Solicitar codigo de verificacion de email
+// POST /api/email/verify - Solicitar codigo de verificacion de email
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// PATCH /api/auth/verify-email - Confirmar con el codigo
+// PATCH /api/email/verify - Confirmar con el codigo
 export async function PATCH(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)

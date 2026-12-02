@@ -5,7 +5,7 @@ import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-// POST /api/auth/reset-password - Confirmar codigo + nueva contrasena
+// POST /api/email/reset-password - Confirmar codigo + nueva contrasena
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request)

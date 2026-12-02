@@ -5,7 +5,7 @@ import { rateLimit, getClientIp } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-// POST /api/auth/forgot-password - Solicitar codigo de reseteo por email
+// POST /api/email/forgot-password - Solicitar codigo de reseteo por email
 // No requiere sesion (al contrario de verify-email)
 export async function POST(request: NextRequest) {
   try {
