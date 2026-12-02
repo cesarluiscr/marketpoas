@@ -82,6 +82,7 @@ export default function HomeTab(props: any) {
                 Compra y Venta<br />
                 <span className="bg-gradient-to-r from-[#d4a017] via-[#f0c75e] to-[#d4a017] bg-clip-text text-transparent">en Poás</span>{' '}
                 🌋
+                <span className="sr-only">v2</span>
               </h1>
             </div>
             <div className="flex gap-3 shrink-0">
