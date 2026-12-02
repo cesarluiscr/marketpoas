@@ -111,6 +111,7 @@ model Listing {
   contactPhone String
   contactWhatsapp String?
   status      String   @default("activo")
+  expiresAt   DateTime?  // vencimiento automatico (default 30 dias)
   userId      String?
   views       Int      @default(0)
   promoted    Boolean  @default(false)

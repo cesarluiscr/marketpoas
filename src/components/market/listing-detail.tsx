@@ -12,7 +12,7 @@ import {
   MapPin, Tag, Phone, MessageCircle, MessageSquare, Sprout,
   Heart, Share2, Star, Eye, Send, TrendingDown, Sparkles, TrendingUp,
   Info, Package, Hash, Calendar, Clock, BadgeCheck, Flag, Gauge, Ruler, Bed, Bath, Weight,
-  X, ChevronLeft, ChevronRight, Ban,
+  X, ChevronLeft, ChevronRight, Ban, ExternalLink,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, CATEGORY_FIELDS, type Listing } from '@/lib/market'
 import { useToast } from '@/hooks/use-toast'
@@ -20,6 +20,7 @@ import { QuestionItem } from './question-item'
 import { OfferModal } from './offer-modal'
 import { ReviewModal } from './review-modal'
 import { ReportModal } from './report-modal'
+import { SellerProfileModal } from './seller-profile-modal'
 import MiniMap from './mini-map'
 
 type Question = {
@@ -39,7 +40,7 @@ type Review = {
 }
 
 export default function ListingDetailModal({
-  listing, session, open, onOpenChange, onOpenChat, onLogin, isFavorite, onToggleFavorite,
+  listing, session, open, onOpenChange, onOpenChat, onLogin, isFavorite, onToggleFavorite, onCardClick,
 }: any) {
   const { toast } = useToast()
   const isVenta = listing.type === 'venta'
@@ -54,6 +55,7 @@ export default function ListingDetailModal({
   const [favorited, setFavorited] = useState(isFavorite || false)
   const [blocked, setBlocked] = useState(false)
   const [blockLoading, setBlockLoading] = useState(false)
+  const [showSellerProfile, setShowSellerProfile] = useState(false)
   const [views, setViews] = useState(listing.views || 0)
   const [favoritedCount, setFavoritedCount] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
@@ -178,6 +180,24 @@ export default function ListingDetailModal({
       navigator.clipboard.writeText(`${shareText}\n${shareUrl}`)
       toast({ title: 'Link copiado', description: 'Pega donde quieras compartir' })
     }
+  }
+
+  const handleShareWhatsApp = () => {
+    const shareUrl = `${window.location.origin}?listing=${listing.id}`
+    const text = encodeURIComponent(`Hola, vi tu anuncio "${listing.title}" (${formatCRCFull(listing.price)}) en MarketPoás y me interesa. ${shareUrl}`)
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleShareWhatsAppSeller = () => {
+    if (!listing.contactWhatsapp && !listing.contactPhone) {
+      toast({ title: 'El vendedor no agregó WhatsApp' })
+      return
+    }
+    const phone = (listing.contactWhatsapp || listing.contactPhone || '').replace(/[^0-9]/g, '')
+    const normalizedPhone = phone.length === 8 ? `506${phone}` : phone // CR si 8 digitos
+    const shareUrl = `${window.location.origin}?listing=${listing.id}`
+    const text = encodeURIComponent(`Hola, vi tu anuncio "${listing.title}" (${formatCRCFull(listing.price)}) en MarketPoás y me interesa. ${shareUrl}`)
+    window.open(`https://wa.me/${normalizedPhone}?text=${text}`, '_blank', 'noopener,noreferrer')
   }
 
   const handleSubmitQuestion = async (e: React.FormEvent) => {
@@ -375,6 +395,9 @@ export default function ListingDetailModal({
                 <button onClick={handleShare} className="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors" aria-label="Compartir" title="Compartir">
                   <Share2 className="h-4 w-4 text-[#0a3d2e]" />
                 </button>
+                <button onClick={handleShareWhatsApp} className="h-9 w-9 rounded-full bg-[#25D366]/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-[#25D366] transition-colors" aria-label="Compartir por WhatsApp" title="Compartir en WhatsApp">
+                  <MessageCircle className="h-4 w-4 text-white" />
+                </button>
                 <button onClick={handleToggleFav} className="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors" aria-label="Favorito">
                   <Heart className={`h-4 w-4 ${favorited ? 'fill-[#c2185b] text-[#c2185b]' : 'text-[#0a3d2e]'}`} />
                 </button>
@@ -542,24 +565,31 @@ export default function ListingDetailModal({
 
                 {/* Tarjeta del vendedor */}
                 <div className="bg-[#fdf9ee] rounded-2xl p-3 border border-[#0a3d2e]/8 flex items-center gap-3">
-                  <Avatar className="h-12 w-12 shrink-0">
-                    <AvatarFallback className="bg-gradient-to-br from-[#1a6b4a] to-[#0a3d2e] text-white font-semibold text-lg">
-                      {listing.contactName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-[#0a3d2e] truncate">{listing.contactName}</div>
-                    {listing.userId ? (
-                      <div className="flex items-center gap-1 text-[10px] text-[#1a6b4a] font-medium">
-                        <BadgeCheck className="h-3 w-3" /> Vendedor verificado
+                  <button
+                    onClick={() => listing.userId && setShowSellerProfile(true)}
+                    disabled={!listing.userId}
+                    className="flex items-center gap-3 flex-1 min-w-0 text-left disabled:cursor-default"
+                    aria-label={listing.userId ? 'Ver perfil del vendedor' : undefined}
+                  >
+                    <Avatar className="h-12 w-12 shrink-0">
+                      <AvatarFallback className="bg-gradient-to-br from-[#1a6b4a] to-[#0a3d2e] text-white font-semibold text-lg">
+                        {listing.contactName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-[#0a3d2e] truncate flex items-center gap-1">
+                        {listing.contactName}
+                        {listing.userId && <ExternalLink className="h-3 w-3 text-[#0a3d2e]/40 shrink-0" aria-hidden="true" />}
                       </div>
-                    ) : (
-                      <div className="text-[10px] text-[#0a3d2e]/50">Vendedor invitado</div>
-                    )}
-                    <div className="flex items-center gap-1 text-[10px] text-[#0a3d2e]/50 mt-0.5">
-                      <MapPin className="h-2.5 w-2.5" /> {listing.location}
+                      {listing.userId ? (
+                        <div className="flex items-center gap-1 text-[10px] text-[#1a6b4a] font-medium">
+                          <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Vendedor verificado
+                        </div>
+                      ) : (
+                        <div className="text-[10px] text-[#0a3d2e]/50">Vendedor invitado</div>
+                      )}
                     </div>
-                  </div>
+                  </button>
                   {avgRating > 0 && (
                     <div className="text-right shrink-0">
                       <div className="flex">
@@ -594,6 +624,17 @@ export default function ListingDetailModal({
                         <MessageSquare className="h-4 w-4" />
                         {session ? 'Chatear con el vendedor' : 'Inicia sesión para chatear'}
                       </Button>
+
+                      {/* WhatsApp directo al vendedor */}
+                      {(listing.contactWhatsapp || listing.contactPhone) && (
+                        <Button
+                          onClick={handleShareWhatsAppSeller}
+                          className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white gap-2 rounded-xl h-11 shadow-sm"
+                          aria-label="Contactar por WhatsApp"
+                        >
+                          <MessageCircle className="h-4 w-4" /> WhatsApp directo
+                        </Button>
+                      )}
 
                       {isVenta && (
                         <Button
@@ -711,6 +752,18 @@ export default function ListingDetailModal({
         onOpenChange={setShowReport}
         listingTitle={listing.title}
         onSubmit={handleReportSubmit}
+      />
+
+      {/* Perfil del vendedor */}
+      <SellerProfileModal
+        open={showSellerProfile}
+        onOpenChange={setShowSellerProfile}
+        sellerId={listing.userId}
+        onCardClick={(l) => {
+          setShowSellerProfile(false)
+          onOpenChange(false)
+          setTimeout(() => onCardClick?.(l), 100)
+        }}
       />
 
       {/* Lightbox: ver imagen ampliada */}

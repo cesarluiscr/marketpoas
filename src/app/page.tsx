@@ -818,6 +818,7 @@ function HomeContent() {
           onLogin={() => { closeListing(); setLoginOpen(true) }}
           isFavorite={favoriteIds.includes(selectedListing.id)}
           onToggleFavorite={() => handleToggleFavorite(selectedListing.id)}
+          onCardClick={(l: Listing) => setSelectedListing(l)}
         />
       )}
 

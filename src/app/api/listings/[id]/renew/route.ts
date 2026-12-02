@@ -34,7 +34,10 @@ export async function POST(
     // Renovar: actualizar fecha de creación a ahora
     const updated = await db.listing.update({
       where: { id },
-      data: { createdAt: new Date() },
+      data: {
+        createdAt: new Date(),
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // extiende 30 dias
+      },
     })
     return NextResponse.json({ listing: updated })
   } catch {

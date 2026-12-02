@@ -201,6 +201,7 @@ export async function POST(request: NextRequest) {
         contactPhone: contactPhone.trim(),
         contactWhatsapp: contactWhatsapp?.trim() ?? null,
         status: 'activo',
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 dias
         userId: session.user.id,
         // Campos meta por categoría
         metaKm: metaKm ? Number(metaKm) : null,

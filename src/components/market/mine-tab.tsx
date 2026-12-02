@@ -17,7 +17,9 @@ import {
   MapPin, Trash2, CircleDot, CheckCircle2, PauseCircle,
   RefreshCw, Sparkles, TrendingDown, Eye, Heart, Bookmark,
   X, Search, KeyRound, EyeOff, Bell, BellOff, Mail, Phone, BadgeCheck,
+  Pencil,
 } from 'lucide-react'
+import { EditListingModal } from './edit-listing-modal'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, type Listing } from '@/lib/market'
 
 type Offer = {
@@ -68,6 +70,8 @@ export default function MineTab({
 
   // Estado para evitar doble-submit en Renovar/Destacar/Eliminar
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  // Editar anuncio
+  const [editingListing, setEditingListing] = useState<Listing | null>(null)
 
   const fetchPasswordStatus = async () => {
     if (!session) return
@@ -723,6 +727,15 @@ export default function MineTab({
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => setEditingListing(l)}
+                      className="border-[#1a6b4a]/30 text-[#1a6b4a] hover:bg-[#1a6b4a]/5 h-8 text-xs rounded-lg gap-1"
+                      title="Editar anuncio"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Editar
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleRenew(l.id)}
                       disabled={actionLoading === `renew-${l.id}`}
                       className="border-[#0a3d2e]/15 text-[#0a3d2e] hover:bg-[#0a3d2e]/5 h-8 text-xs rounded-lg"
@@ -1001,6 +1014,14 @@ export default function MineTab({
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Modal editar anuncio */}
+      <EditListingModal
+        open={!!editingListing}
+        onOpenChange={(v) => !v && setEditingListing(null)}
+        listing={editingListing}
+        onSaved={fetchMyListings}
+      />
     </main>
   )
 }
