@@ -47,6 +47,8 @@ export default function HomeTab(props: any) {
     session, favoriteIds, onToggleFavorite,
     onNearMe,
     hasMore, loadingMore, onLoadMore,
+    minPrice, setMinPrice, maxPrice, setMaxPrice,
+    conditionFilter, setConditionFilter,
   } = props
 
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -259,6 +261,51 @@ export default function HomeTab(props: any) {
                 <SelectContent>
                   <SelectItem value="todas">Todo el cantón</SelectItem>
                   {LOCATIONS.map((l) => (<SelectItem key={l} value={l}>{l}</SelectItem>))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-sm font-medium mb-2 block text-[#0a3d2e]">Rango de precio (₡)</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  placeholder="Mín"
+                  aria-label="Precio mínimo"
+                  className="rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
+                />
+                <Input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="Máx"
+                  aria-label="Precio máximo"
+                  className="rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]"
+                />
+              </div>
+              {(minPrice || maxPrice) && (
+                <button
+                  type="button"
+                  onClick={() => { setMinPrice(''); setMaxPrice('') }}
+                  className="text-xs text-[#0a3d2e]/60 hover:text-[#0a3d2e] mt-1.5 underline"
+                >
+                  Quitar filtro de precio
+                </button>
+              )}
+            </div>
+            <div>
+              <Label className="text-sm font-medium mb-2 block text-[#0a3d2e]">Condición</Label>
+              <Select value={conditionFilter} onValueChange={setConditionFilter}>
+                <SelectTrigger className="rounded-xl border-[#0a3d2e]/15"><SelectValue placeholder="Todas" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas las condiciones</SelectItem>
+                  <SelectItem value="nuevo">Nuevo</SelectItem>
+                  <SelectItem value="usado">Usado</SelectItem>
                 </SelectContent>
               </Select>
             </div>

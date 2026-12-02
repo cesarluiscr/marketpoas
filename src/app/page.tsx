@@ -83,6 +83,9 @@ function HomeContent() {
   const [categoryFilter, setCategoryFilter] = useState<string>('todas')
   const [locationFilter, setLocationFilter] = useState<string>('todas')
   const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc'>('recent')
+  const [minPrice, setMinPrice] = useState<string>('')
+  const [maxPrice, setMaxPrice] = useState<string>('')
+  const [conditionFilter, setConditionFilter] = useState<string>('todas')
 
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null)
   const [publishOpen, setPublishOpen] = useState(false)
@@ -124,6 +127,9 @@ function HomeContent() {
       if (categoryFilter !== 'todas') params.set('category', categoryFilter)
       if (locationFilter !== 'todas') params.set('location', locationFilter)
       if (searchQuery.trim()) params.set('search', searchQuery.trim())
+      if (minPrice) params.set('minPrice', minPrice)
+      if (maxPrice) params.set('maxPrice', maxPrice)
+      if (conditionFilter !== 'todas') params.set('condition', conditionFilter)
       params.set('sort', sortBy)
       params.set('limit', '20')
       params.set('offset', '0')
@@ -140,7 +146,7 @@ function HomeContent() {
     } finally {
       setLoading(false)
     }
-  }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, toast])
+  }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, toast, minPrice, maxPrice, conditionFilter])
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMoreListings) return
@@ -151,6 +157,9 @@ function HomeContent() {
       if (categoryFilter !== 'todas') params.set('category', categoryFilter)
       if (locationFilter !== 'todas') params.set('location', locationFilter)
       if (searchQuery.trim()) params.set('search', searchQuery.trim())
+      if (minPrice) params.set('minPrice', minPrice)
+      if (maxPrice) params.set('maxPrice', maxPrice)
+      if (conditionFilter !== 'todas') params.set('condition', conditionFilter)
       params.set('sort', sortBy)
       params.set('limit', '20')
       params.set('offset', String(listings.length))
@@ -165,7 +174,7 @@ function HomeContent() {
     } finally {
       setLoadingMore(false)
     }
-  }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, listings.length, loadingMore, hasMoreListings, toast])
+  }, [typeFilter, categoryFilter, locationFilter, searchQuery, sortBy, listings.length, loadingMore, hasMoreListings, toast, minPrice, maxPrice, conditionFilter])
 
   const fetchStats = useCallback(async () => {
     try {
@@ -317,8 +326,11 @@ function HomeContent() {
       typeFilter !== 'todas' ||
       categoryFilter !== 'todas' ||
       locationFilter !== 'todas' ||
-      searchQuery.trim() !== '',
-    [typeFilter, categoryFilter, locationFilter, searchQuery]
+      searchQuery.trim() !== '' ||
+      minPrice !== '' ||
+      maxPrice !== '' ||
+      conditionFilter !== 'todas',
+    [typeFilter, categoryFilter, locationFilter, searchQuery, minPrice, maxPrice, conditionFilter]
   )
 
   const clearFilters = () => {
@@ -326,6 +338,9 @@ function HomeContent() {
     setCategoryFilter('todas')
     setLocationFilter('todas')
     setSearchQuery('')
+    setMinPrice('')
+    setMaxPrice('')
+    setConditionFilter('todas')
   }
 
   const handleToggleFavorite = async (listingId: string) => {
@@ -652,6 +667,12 @@ function HomeContent() {
           hasMore={hasMoreListings}
           loadingMore={loadingMore}
           onLoadMore={loadMore}
+          minPrice={minPrice}
+          setMinPrice={setMinPrice}
+          maxPrice={maxPrice}
+          setMaxPrice={setMaxPrice}
+          conditionFilter={conditionFilter}
+          setConditionFilter={setConditionFilter}
         />
       )}
 

@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search')
     const minPrice = searchParams.get('minPrice')
     const maxPrice = searchParams.get('maxPrice')
+    const condition = searchParams.get('condition')
     const sort = searchParams.get('sort') ?? 'recent'
 
     const limit = Math.min(Math.max(parseInt(searchParams.get('limit') ?? '20', 10) || 20, 1), 50)
@@ -48,6 +49,9 @@ export async function GET(request: NextRequest) {
     if (maxPrice) {
       const p = parseFloat(maxPrice)
       if (!Number.isNaN(p)) where.price = { ...where.price, lte: p }
+    }
+    if (condition && condition !== 'todas' && ['nuevo', 'usado'].includes(condition)) {
+      where.condition = condition
     }
 
     // Búsqueda insensible a acentos y mayúsculas
