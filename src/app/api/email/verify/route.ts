@@ -44,9 +44,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       ok: true,
       demo: result.demo,
-      devCode: result.demo ? code : undefined, // solo en modo demo
+      devCode: result.demo ? code : undefined,
       message: result.demo
-        ? 'Modo demo: el código se muestra en pantalla (configura RESEND_API_KEY para enviarlo por email real)'
+        ? 'Se generó un código. Revisa el cuadro de abajo para verlo.'
         : 'Email enviado. Revisa tu bandeja de entrada y el código de 6 dígitos.',
     })
   } catch (error) {

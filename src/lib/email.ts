@@ -23,7 +23,7 @@ export function generateToken(length: number = 32): string {
 }
 
 // Envia un email con el codigo de verificacion.
-// RESEND_API_KEY opcional. Si no esta, devuelve el codigo en `demo` mode.
+// Sin RESEND_API_KEY, el codigo se devuelve para mostrarlo en la UI.
 export async function sendVerificationEmail(
   email: string,
   code: string,
@@ -31,7 +31,7 @@ export async function sendVerificationEmail(
 ): Promise<EmailResult> {
   const resendKey = process.env.RESEND_API_KEY
   if (!resendKey) {
-    // Modo demo: no enviar email, devolver el codigo para mostrarlo
+    // Sin Resend: devolver codigo para mostrarlo en la UI
     return { ok: true, demo: true, code }
   }
 
@@ -74,7 +74,7 @@ export async function sendVerificationEmail(
 }
 
 // Envia un SMS con el codigo de verificacion de telefono.
-// TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN + TWILIO_PHONE_FROM requeridos.
+// Sin TWILIO, el codigo se devuelve para mostrarlo en la UI.
 export async function sendVerificationSms(phone: string, code: string): Promise<EmailResult> {
   const sid = process.env.TWILIO_ACCOUNT_SID
   const token = process.env.TWILIO_AUTH_TOKEN

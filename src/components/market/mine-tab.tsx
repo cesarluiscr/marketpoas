@@ -137,7 +137,7 @@ export default function MineTab({
       setEmailCodeSent(true)
       if (data.devCode) {
         setEmailDevCode(data.devCode)
-        toast({ title: 'Modo demo', description: `Tu código es: ${data.devCode}` })
+        toast({ title: 'Código generado', description: `Tu código: ${data.devCode}` })
       } else {
         toast({ title: 'Email enviado', description: 'Revisa tu bandeja de entrada' })
       }
@@ -197,7 +197,7 @@ export default function MineTab({
       setPhoneCodeSent(true)
       if (data.devCode) {
         setPhoneDevCode(data.devCode)
-        toast({ title: 'Modo demo', description: `Tu código es: ${data.devCode}` })
+        toast({ title: 'Código generado', description: `Tu código: ${data.devCode}` })
       } else {
         toast({ title: 'SMS enviado' })
       }
@@ -500,158 +500,19 @@ export default function MineTab({
         </div>
       </div>
 
-      {/* Verificaciones de email y telefono */}
-      {(emailVerified === false || !phoneVerified) && (
-        <div className="mb-4 grid sm:grid-cols-2 gap-3">
-          {/* Verificar email */}
-          {emailVerified === false && (
-            <Card className="p-3 border-amber-200 rounded-2xl bg-amber-50">
-              <div className="flex items-start gap-2.5">
-                <Mail className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm text-[#0a3d2e]">Verifica tu email</div>
-                  <p className="text-xs text-[#0a3d2e]/70 mt-0.5">
-                    Recibe un código por email y verifica tu cuenta para mayor confianza.
-                  </p>
-                  {!emailCodeSent ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleSendEmailCode}
-                      disabled={verifyEmailLoading}
-                      className="mt-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white h-8 text-xs"
-                    >
-                      {verifyEmailLoading ? 'Enviando...' : 'Enviar código'}
-                    </Button>
-                  ) : (
-                    <div className="mt-2 space-y-2">
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={emailCodeInput}
-                        onChange={(e) => setEmailCodeInput(e.target.value.replace(/\D/g, ''))}
-                        placeholder="Código de 6 dígitos"
-                        aria-label="Código de verificación de email"
-                        className="rounded-xl border-amber-300 focus-visible:ring-amber-500 tracking-widest text-center"
-                      />
-                      {emailDevCode && (
-                        <p className="text-[11px] text-amber-700 font-semibold">Código demo: {emailDevCode}</p>
-                      )}
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleConfirmEmail}
-                          disabled={emailConfirmLoading}
-                          className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs flex-1"
-                        >
-                          {emailConfirmLoading ? 'Verificando...' : 'Verificar'}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={handleSendEmailCode}
-                          disabled={verifyEmailLoading}
-                          className="rounded-xl border-amber-300 text-amber-700 h-8 text-xs"
-                        >
-                          Reenviar
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {/* Verificar telefono */}
-          {!phoneVerified && (
-            <Card className="p-3 border-[#1a6b4a]/30 rounded-2xl bg-[#1a6b4a]/5">
-              <div className="flex items-start gap-2.5">
-                <Phone className="h-5 w-5 text-[#1a6b4a] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm text-[#0a3d2e]">Verifica tu teléfono</div>
-                  <p className="text-xs text-[#0a3d2e]/70 mt-0.5">
-                    Recibe un código por SMS y verifica tu teléfono.
-                  </p>
-                  {!phoneCodeSent ? (
-                    <div className="mt-2 space-y-2">
-                      <Input
-                        type="tel"
-                        value={phoneInput}
-                        onChange={(e) => setPhoneInput(e.target.value)}
-                        placeholder={phone || '8888-8888'}
-                        aria-label="Número de teléfono"
-                        className="rounded-xl border-[#1a6b4a]/30 focus-visible:ring-[#1a6b4a]"
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleSendPhoneCode}
-                        disabled={phoneLoading}
-                        className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs"
-                      >
-                        {phoneLoading ? 'Enviando...' : 'Enviar código SMS'}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="mt-2 space-y-2">
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={phoneCodeInput}
-                        onChange={(e) => setPhoneCodeInput(e.target.value.replace(/\D/g, ''))}
-                        placeholder="Código de 6 dígitos"
-                        aria-label="Código de verificación SMS"
-                        className="rounded-xl border-[#1a6b4a]/30 focus-visible:ring-[#1a6b4a] tracking-widest text-center"
-                      />
-                      {phoneDevCode && (
-                        <p className="text-[11px] text-[#1a6b4a] font-semibold">Código demo: {phoneDevCode}</p>
-                      )}
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleConfirmPhone}
-                          disabled={phoneConfirmLoading}
-                          className="rounded-xl bg-[#1a6b4a] hover:bg-[#0a3d2e] text-white h-8 text-xs flex-1"
-                        >
-                          {phoneConfirmLoading ? 'Verificando...' : 'Verificar'}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={handleSendPhoneCode}
-                          disabled={phoneLoading}
-                          className="rounded-xl border-[#1a6b4a]/30 text-[#1a6b4a] h-8 text-xs"
-                        >
-                          Reenviar
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {/* Badges de ya verificados */}
-          {emailVerified && (
-            <div className="flex items-center gap-2 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-xl px-3 py-2">
-              <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Email verificado
-            </div>
-          )}
-          {phoneVerified && phone && (
-            <div className="flex items-center gap-2 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-xl px-3 py-2">
-              <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Teléfono verificado ({phone})
-            </div>
-          )}
-        </div>
-      )}
+      {/* Badges de verificacion de identidad */}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {emailVerified && (
+          <div className="flex items-center gap-1.5 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-full px-3 py-1.5">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Email verificado
+          </div>
+        )}
+        {phoneVerified && phone && (
+          <div className="flex items-center gap-1.5 text-xs text-[#1a6b4a] bg-[#1a6b4a]/10 rounded-full px-3 py-1.5">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Teléfono verificado ({phone})
+          </div>
+        )}
+      </div>
 
       {/* Sub-tabs */}
       <div className="flex gap-1 mb-6 bg-[#0a3d2e]/5 rounded-xl p-1 overflow-x-auto no-scrollbar">

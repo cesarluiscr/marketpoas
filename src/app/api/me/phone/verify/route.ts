@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       demo: result.demo,
       devCode: result.demo ? code : undefined,
       message: result.demo
-        ? 'Modo demo: el código se muestra en pantalla (configura TWILIO_* para enviar SMS reales)'
+        ? 'Se generó un código. Revisa el cuadro de abajo para verlo.'
         : 'SMS enviado. Revisa tu teléfono.',
     })
   } catch (error) {

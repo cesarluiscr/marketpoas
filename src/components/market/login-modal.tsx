@@ -124,10 +124,7 @@ export default function LoginModal({
       setRecoverStep(2)
       if (data.devCode) {
         setDevCode(data.devCode)
-        toast({
-          title: 'Modo demo',
-          description: `Tu código es: ${data.devCode} (en producción se enviaría por email)`,
-        })
+        toast({ title: 'Código generado', description: 'Revisa el cuadro abajo para tu código' })
       } else {
         toast({ title: 'Email enviado', description: 'Revisa tu bandeja de entrada' })
       }
@@ -429,7 +426,7 @@ export default function LoginModal({
                   <p className="text-xs text-[#0a3d2e]/80">
                     Te enviamos un código a <strong>{recoverEmail}</strong>.
                     {devCode && (
-                      <span className="block mt-1.5 text-amber-700 font-semibold">Código demo: {devCode}</span>
+                      <span className="block mt-1.5 text-[#1a6b4a] font-semibold">Tu código: {devCode}</span>
                     )}
                   </p>
                 </div>

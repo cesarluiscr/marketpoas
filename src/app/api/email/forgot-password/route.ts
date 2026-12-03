@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       demo: result.demo,
       devCode: result.demo ? code : undefined,
       message: result.demo
-        ? 'Modo demo: el código se muestra en pantalla'
+        ? 'Se generó un código. Revisa el cuadro de abajo para verlo.'
         : 'Si el email existe, te enviaremos un código.',
     })
   } catch (error) {
