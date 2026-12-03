@@ -23,23 +23,30 @@ MarketPoás es el marketplace del cantón de Poás, Alajuela, Costa Rica. Compra
 
 🌋 Compra y venta en Poás
 - Publica anuncios de venta (SE VENDE) o de compra (SE COMPRA) en segundos
+- Sube hasta 5 fotos por anuncio con galería y zoom
 - Categorías: alimentos, vehículos, muebles, animales, herramientas, hogar, ropa, tecnología, artesanías, terrenos, empleados, servicios y más
 - Filtra por distrito: San Pedro, San Juan, San Rafael, Sabana Redonda
-- Busca por texto, precio, distrito y categoría
-- Guarda tus búsquedas favoritas y recibe alertas
+- Busca por texto, precio mínimo/máximo, condición (nuevo/usado) y categoría
+- Guarda tus búsquedas favoritas y recibe alertas de nuevos anuncios
+- Edita tus anuncios publicados cuando quieras
 
 🗺️ Mapa interactivo del cantón
-- Ve todos los anuncios en un mapa Leaflet con marcadores por categoría
-- Activa "Cerca de mí" para ver anuncios cercanos a tu ubicación
+- Ve todos los anuncios en un mapa con marcadores agrupados por cercanía
+- Activa "Cerca de mí" para ver anuncios cercanos a tu ubicación (Haversine real)
+- Toca un marcador para ver el anuncio completo
 
 💬 Chat en tiempo real
 - Conversa con el vendedor o comprador directamente desde la app
-- Notificaciones de mensajes no leídos
+- Indicador "escribiendo..." en tiempo real
+- Notificaciones push de nuevos mensajes, ofertas y preguntas
+- Bloquea usuarios problemáticos
 
 👤 Mi cuenta
-- Administra tus anuncios: pausar, marcar como vendido, renovar, destacar o eliminar
+- Administra tus anuncios: editar, pausar, marcar como vendido, renovar, destacar o eliminar
 - Ve tus favoritos, ofertas recibidas y búsquedas guardadas
+- Estadísticas de vendedor: vistas, favoritos, ofertas, reseñas, gráficos
 - Cambia tu contraseña cuando quieras
+- Activa notificaciones push con un toque
 
 🏛️ Comunidad del cantón
 - Dashboard con estadísticas del cantón
@@ -49,17 +56,22 @@ MarketPoás es el marketplace del cantón de Poás, Alajuela, Costa Rica. Compra
 
 ⭐ Funciones adicionales
 - Ofertas: haz una oferta al vendedor con un mensaje
-- Reseñas: califica y opina sobre otros usuarios
-- Reportes: denuncia anuncios inapropiados
-- Verificación de identidad (KYC) opcional con cédula y selfie (solo visible para el admin)
+- Preguntas públicas en cada anuncio
+- Reseñas: califica y opina sobre otros usuarios; el vendedor puede responder
+- Perfil público de vendedor con badges de verificación, otros anuncios y reseñas
+- Verificación de identidad (KYC) con cédula y selfie (solo visible para el admin)
+- Compartir en WhatsApp nativo
 - Modo oscuro
-- Notificaciones push
+- Multi-idioma: español e inglés
 - Funciona offline: la app guarda la última sesión
+- Onboarding de 3 pasos para nuevos usuarios
 
-🔒 Privacidad
-- Tu nombre y teléfono aparecen solo en los anuncios que publicas
-- Las fotos KYC se almacenan de forma privada (solo el admin las ve)
+🔒 Privacidad y seguridad
 - Contraseñas protegidas con bcrypt
+- Fotos KYC se almacenan de forma privada (solo el admin las ve)
+- Rate limiting anti-spam y anti-brute-force
+- Headers de seguridad (CSP, HSTS, X-Frame-Options)
+- Bloqueo de usuarios
 - Política de privacidad: https://marketpoas.vercel.app/privacidad.html
 
 MarketPoás es una iniciativa de Tech Center CR para conectar a los vecinos del cantón de Poás. Hecho con cariño en Poás, Alajuela, Costa Rica. 🌋
@@ -71,7 +83,7 @@ Tech Center CR 2026
 
 ## Palabras clave (no se muestran a usuarios pero mejoran el ASO)
 ```
-marketplace Poás, comprar Poás, vender Poás, Alajuela, Costa Rica, anuncios clasificados, segunda mano Poás, clasificados Poás, vecinos Poás, cantón Poás
+marketplace Poás, comprar Poás, vender Poás, Alajuela, Costa Rica, anuncios clasificados, segunda mano Poás, clasificados Poás, vecinos Poás, cantón Poás, marketplace Costa Rica, buy sell Poás
 ```
 
 ---
@@ -86,7 +98,7 @@ marketplace Poás, comprar Poás, vender Poás, Alajuela, Costa Rica, anuncios c
 ## Categoría de contenido
 - **Clasificación de contenido:** Para todos los públicos (E - Everyone)
 - **Contiene anuncios:** No
-- **Compras dentro de la app:** No
+- **Compras dentro de la app:** Sí (promociones destacadas, opcional)
 - **Anuncios dirigidos a niños:** No
 
 ---
@@ -107,6 +119,7 @@ marketplace Poás, comprar Poás, vender Poás, Alajuela, Costa Rica, anuncios c
 | `ACCESS_FINE_LOCATION` | "Cerca de mí" en el mapa | No | Sí (solo si el usuario activa esa opción) |
 | `ACCESS_COARSE_LOCATION` | Igual que el anterior | No | Sí |
 | `READ_MEDIA_IMAGES` | Elegir fotos de la galería | No | Sí |
+| `POST_NOTIFICATIONS` | Notificaciones push de mensajes/ofertas | No | Sí (Android 13+) |
 
 ### Datos que la app recoge (llenar en Data Safety form)
 - **Información personal:** Nombre, email, teléfono (al registrarse y publicar)
@@ -124,19 +137,44 @@ marketplace Poás, comprar Poás, vender Poás, Alajuela, Costa Rica, anuncios c
 ---
 
 ## Lista de versiones
-- **versionCode:** 100
-- **versionName:** 1.0.0
+- **versionCode:** 200
+- **versionName:** 1.1.0
 - **Notas de versión (Release notes):**
 ```
-Primera versión pública de MarketPoás 🌋
+MarketPoás 1.1.0 - Actualización mayor 🌋
 
-- Compra y venta de anuncios en el cantón de Poás
-- Mapa interactivo con marcadores por categoría
-- Chat en tiempo real entre vecinos
-- Tablón de la municipalidad, eventos y comercios locales
-- Verificación de identidad (KYC) opcional
-- Modo oscuro
-- Deep links para compartir anuncios
+NUEVO:
+- Galería de imágenes múltiples (hasta 5 fotos por anuncio) con zoom y lightbox
+- Editar anuncios publicados (título, precio, descripción, fotos)
+- Vencimiento automático de anuncios a 30 días con renovación
+- Compartir en WhatsApp nativo (botón directo al vendedor)
+- Perfil público de vendedor con badges, estadísticas y otros anuncios
+- Estadísticas de vendedor con gráficos y top listings
+- Carrusel de anuncios destacados en la home
+- Onboarding de 3 pasos para nuevos usuarios
+- Multi-idioma: español e inglés
+- Búsqueda por imagen con IA
+- Precio sugerido por IA
+- Detección de spam/fraude con IA (admin)
+- Clustering de marcadores en el mapa
+- Indicador "escribiendo..." en chat
+- Responder a reseñas (vendedor)
+- Filtros avanzados: rango de precio y condición
+- Bloqueo de usuarios
+- Verificación de email y teléfono
+- Recuperación de contraseña
+- Notificaciones push
+- Ordenamiento por distancia (Haversine)
+- Pagos con Stripe para promociones (opcional)
+
+MEJORADO:
+- Contraseñas con bcrypt (más seguro)
+- Chat en tiempo real con autenticación
+- Rate limiting anti-brute-force
+- Headers de seguridad completos
+- PWA con offline fallback
+- SEO mejorado (sitemap, OpenGraph)
+- Accesibilidad (lectores de pantalla, teclado)
 ```
 
 ---
@@ -144,6 +182,6 @@ Primera versión pública de MarketPoás 🌋
 ## Hashes del certificado de firma
 Estos valores te los pedirá Google Play al configurar App Signing:
 
-- **SHA-256:** `8d34a687c7cc53c2dbf1c32be8e3e555c01a940a255c98861847194770932537`
-- **SHA-1:** `1113a6991bfdea547c6b8d2a759b10c2fa5ea1ff`
-- **MD5:** `2bd3d75e82b03b67c19e09d96b7e6d60`
+- **SHA-256:** `8F:25:CF:EA:01:A1:31:9C:EA:0D:CF:B3:E1:3D:03:AC:42:EE:48:6D:C5:27:35:21:10:80:4B:C2:63:75:38:ED`
+- **SHA-1:** `00:18:B6:43:D7:DB:31:D2:F3:AE:69:8B:ED:7B:D9:8A:3D:42:5E:CF`
+- **MD5:** (disponible en el keystore)

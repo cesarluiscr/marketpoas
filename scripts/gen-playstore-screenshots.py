@@ -1,63 +1,73 @@
 #!/usr/bin/env python3
-"""Genera capturas de pantalla para Google Play Store (1080x1920 teléfono).
-   Toma el home, el mapa y un detalle de anuncio."""
-from playwright.sync_api import sync_playwright
+"""Genera capturas de pantalla para Google Play Store (1080x1920)."""
 import os
+from playwright.sync_api import sync_playwright
 
 OUT_DIR = '/home/z/my-project/download/playstore-screenshots'
 os.makedirs(OUT_DIR, exist_ok=True)
 
 URL = 'http://localhost:3000/'
-
-# Tamaño 1080x1920 (móvil, recomendado por Play Store)
-W, H = 1080, 1920
+W, H = 390, 844  # tamano movil (la nav inferior solo aparece en pantallas pequenas)
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    ctx = browser.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
-    page = ctx.new_page()
-    page.goto(URL, wait_until='networkidle', timeout=30000)
-    page.wait_for_timeout(2000)
 
-    # Captura 1: home
+    # PRIMERO: capturar onboarding (sin localStorage)
+    ctx1 = browser.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+    page1 = ctx1.new_page()
+    page1.goto(URL, wait_until='networkidle', timeout=30000)
+    page1.wait_for_timeout(3500)
+    page1.screenshot(path=os.path.join(OUT_DIR, '02-onboarding.png'), full_page=False)
+    print('02-onboarding.png')
+    ctx1.close()
+
+    # DESPUES: capturar el resto con onboarding ya completado
+    ctx = browser.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+    # Pre-cargar localStorage antes de navegar
+    ctx.add_init_script('localStorage.setItem("marketpoas-onboarding-completed", "1")')
+    page = ctx.new_page()
+    page.goto(URL, wait_until='domcontentloaded', timeout=30000)
+    page.wait_for_timeout(3000)
+
+    # 1. Home
     page.screenshot(path=os.path.join(OUT_DIR, '01-home.png'), full_page=False)
     print('01-home.png')
 
-    # Captura 2: mapa
+    # 3. Mapa con clustering
     try:
-        page.get_by_role('button', name='Mapa').click(timeout=3000)
-        page.wait_for_timeout(2500)
-        page.screenshot(path=os.path.join(OUT_DIR, '02-mapa.png'), full_page=False)
-        print('02-mapa.png')
+        page.locator('nav button:has-text("Mapa")').first.click(timeout=5000)
+        page.wait_for_timeout(5000)
+        page.screenshot(path=os.path.join(OUT_DIR, '03-mapa.png'), full_page=False)
+        print('03-mapa.png')
     except Exception as e:
-        print('  Mapa:', str(e)[:80])
+        print(f'  Mapa: {str(e)[:60]}')
 
-    # Captura 3: comunidad
+    # 4. Comunidad
     try:
-        page.get_by_role('button', name='Comunidad').click(timeout=3000)
+        page.locator('nav button:has-text("Comunidad")').first.click(timeout=5000)
         page.wait_for_timeout(2000)
-        page.screenshot(path=os.path.join(OUT_DIR, '03-comunidad.png'), full_page=False)
-        print('03-comunidad.png')
+        page.screenshot(path=os.path.join(OUT_DIR, '04-comunidad.png'), full_page=False)
+        print('04-comunidad.png')
     except Exception as e:
-        print('  Comunidad:', str(e)[:80])
+        print(f'  Comunidad: {str(e)[:60]}')
 
-    # Captura 4: chat (vacío o con mensajes)
+    # 5. Chat (sin sesion)
     try:
-        page.get_by_role('button', name='Chat').click(timeout=3000)
+        page.locator('nav button:has-text("Chat")').first.click(timeout=5000)
         page.wait_for_timeout(2000)
-        page.screenshot(path=os.path.join(OUT_DIR, '04-chat.png'), full_page=False)
-        print('04-chat.png')
+        page.screenshot(path=os.path.join(OUT_DIR, '05-chat.png'), full_page=False)
+        print('05-chat.png')
     except Exception as e:
-        print('  Chat:', str(e)[:80])
+        print(f'  Chat: {str(e)[:60]}')
 
-    # Captura 5: modo oscuro en home
+    # 6. Login modal
     try:
-        page.get_by_role('button', name='Mapa').click(timeout=3000)  # vuelvo a home por botón superior
-        page.wait_for_timeout(500)
-    except:
-        pass
-    page.screenshot(path=os.path.join(OUT_DIR, '05-final.png'), full_page=False)
-    print('05-final.png')
+        page.locator('header button').nth(1).click(timeout=5000)
+        page.wait_for_timeout(1000)
+        page.screenshot(path=os.path.join(OUT_DIR, '06-login.png'), full_page=False)
+        print('06-login.png')
+    except Exception as e:
+        print(f'  Login: {str(e)[:60]}')
 
     browser.close()
 

@@ -21,8 +21,8 @@ android {
         applicationId "com.marketpoas.app"
         minSdk 24              // Android 7.0+ (cubre ~98% de dispositivos)
         targetSdk 35           // Requisito Play Store 2025
-        versionCode 100        // entero, se incrementa en cada release
-        versionName "1.0.0"
+        versionCode 200        // entero, se incrementa en cada release
+        versionName "1.1.0"
 
         // App Bundle: solo compilar arquietecturas necesarias (sin duplicados)
         ndk {

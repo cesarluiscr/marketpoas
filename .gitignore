@@ -56,3 +56,5 @@ android-app/local.properties
 
 # Tool results (no versionar)
 tool-results/
+*.aab
+download/*.aab
