@@ -46,6 +46,7 @@ import type { Listing } from '@/lib/market'
 import type { ConversationWithMeta, Message } from '@/components/market/types'
 import { io, Socket } from 'socket.io-client'
 import { useTheme } from '@/components/theme-provider'
+import { useI18n } from '@/lib/i18n'
 
 import HomeTab from '@/components/market/home-tab'
 import MapTab from '@/components/market/map-tab'
@@ -70,6 +71,7 @@ export default function Home() {
 function HomeContent() {
   const { data: session, status } = useSession()
   const { theme, toggleTheme } = useTheme()
+  const { locale, setLocale } = useI18n()
   const { toast } = useToast()
 
   const [tab, setTab] = useState<Tab>('home')
@@ -592,6 +594,18 @@ function HomeContent() {
               </Button>
             </div>
           )}
+
+          {/* Toggle idioma */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => { const nl = locale === 'es' ? 'en' : 'es'; setLocale(nl); if (typeof document !== 'undefined') document.documentElement.lang = nl }}
+            className="shrink-0 text-[#0a3d2e]/60 hover:text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-full h-9 w-9 sm:h-11 sm:w-11 text-xs font-bold"
+            aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
+            title={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
+          >
+            {locale === 'es' ? 'ES' : 'EN'}
+          </Button>
 
           {/* Toggle tema */}
           <Button

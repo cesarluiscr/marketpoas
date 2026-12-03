@@ -80,6 +80,39 @@ export async function GET(request: NextRequest) {
     if (sort === 'price_asc') orderBy = { price: 'asc' }
     if (sort === 'price_desc') orderBy = { price: 'desc' }
 
+    // Si se ordena por distancia (Haversine), se hace en JS tras obtener listings activos
+    if (sort === 'distance') {
+      const lat = parseFloat(searchParams.get('lat') || '')
+      const lng = parseFloat(searchParams.get('lng') || '')
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        const allListings = await db.listing.findMany({
+          where,
+          include: { user: { select: { name: true, image: true } } },
+        })
+        const withDist = allListings.map((l) => {
+          // Si listing no tiene lat/lng, asignar distancia grande (al final)
+          if (l.lat == null || l.lng == null) return { ...l, _dist: 999999 }
+          const dl = l.lat - lat
+          const dn = l.lng - lng
+          // Aproximacion Haversine (en km, sin raiz final porque solo se ordena)
+          const a = Math.sin(dl * Math.PI / 180 / 2) ** 2 +
+            Math.cos(lat * Math.PI / 180) * Math.cos(l.lat * Math.PI / 180) *
+            Math.sin(dn * Math.PI / 180 / 2) ** 2
+          const distKm = 2 * 6371 * Math.asin(Math.sqrt(a))
+          return { ...l, _dist: distKm }
+        })
+        withDist.sort((a, b) => (a._dist as number) - (b._dist as number))
+        const paged = withDist.slice(offset, offset + limit + 1)
+        const hasMore = paged.length > limit
+        const cleanListings = paged.slice(0, limit).map(({ _dist, ...l }) => l)
+        return NextResponse.json({
+          listings: cleanListings,
+          hasMore,
+        })
+      }
+      // sin coords validas: fallback a recientes
+    }
+
     // Si se ordena por recientes, los promovidos van primero
     if (sort === 'recent') {
       const allListings = await db.listing.findMany({
