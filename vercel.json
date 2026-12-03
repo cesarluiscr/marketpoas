@@ -1,6 +1,6 @@
 {
   "framework": "nextjs",
-  "buildCommand": "bun run build && bash scripts/postbuild.sh",
+  "buildCommand": "bunx prisma generate && bun run build && bash scripts/postbuild.sh",
   "installCommand": "bun install",
   "crons": [
     {
