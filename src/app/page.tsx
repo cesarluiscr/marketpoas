@@ -57,6 +57,7 @@ import AdminTab from '@/components/market/admin-tab'
 import PublishModal from '@/components/market/publish-modal'
 import ListingDetailModal from '@/components/market/listing-detail'
 import LoginModal from '@/components/market/login-modal'
+import { OnboardingModal, useOnboarding } from '@/components/market/onboarding-modal'
 
 type Tab = 'home' | 'map' | 'chat' | 'mine' | 'community' | 'admin'
 
@@ -73,6 +74,7 @@ function HomeContent() {
   const { theme, toggleTheme } = useTheme()
   const { locale, setLocale } = useI18n()
   const { toast } = useToast()
+  const { showOnboarding, setShowOnboarding } = useOnboarding()
 
   const [tab, setTab] = useState<Tab>('home')
   const [listings, setListings] = useState<Listing[]>([])
@@ -847,6 +849,9 @@ function HomeContent() {
       )}
 
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} initialMode={loginMode} />
+
+      {/* Onboarding para nuevos usuarios (tutorial de 3 pasos, solo la primera vez) */}
+      <OnboardingModal open={showOnboarding} onOpenChange={setShowOnboarding} />
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <AlertDialogContent className="rounded-3xl">

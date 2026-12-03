@@ -21,15 +21,15 @@ type Props = {
   className?: string
 }
 
-// Cargar Leaflet desde CDN dinámicamente (evita ChunkLoadError del bundler)
+// Cargar Leaflet + MarkerCluster desde CDN dinámicamente (evita ChunkLoadError del bundler)
 let leafletPromise: Promise<any> | null = null
 function loadLeaflet(): Promise<any> {
   if (typeof window === 'undefined') return Promise.reject('server')
-  if ((window as any).L) return Promise.resolve((window as any).L)
+  if ((window as any).L && (window as any).L.MarkerClusterGroup) return Promise.resolve((window as any).L)
   if (leafletPromise) return leafletPromise
 
   leafletPromise = new Promise((resolve, reject) => {
-    // CSS
+    // CSS de Leaflet
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
@@ -37,14 +37,42 @@ function loadLeaflet(): Promise<any> {
     link.crossOrigin = 'anonymous'
     document.head.appendChild(link)
 
-    // Script
+    // CSS de MarkerCluster (2 archivos)
+    const link2 = document.createElement('link')
+    link2.rel = 'stylesheet'
+    link2.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css'
+    link2.integrity = 'sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV'
+    link2.crossOrigin = 'anonymous'
+    document.head.appendChild(link2)
+
+    const link3 = document.createElement('link')
+    link3.rel = 'stylesheet'
+    link3.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'
+    link3.integrity = 'sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+'
+    link3.crossOrigin = 'anonymous'
+    document.head.appendChild(link3)
+
+    // Script de Leaflet
     const script = document.createElement('script')
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
     script.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'
     script.crossOrigin = 'anonymous'
     script.onload = () => {
-      if ((window as any).L) resolve((window as any).L)
-      else reject('Leaflet no cargó')
+      // Script de MarkerCluster (depende de Leaflet)
+      const script2 = document.createElement('script')
+      script2.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'
+      script2.integrity = 'sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr'
+      script2.crossOrigin = 'anonymous'
+      script2.onload = () => {
+        if ((window as any).L) resolve((window as any).L)
+        else reject('Leaflet no cargó')
+      }
+      script2.onerror = () => {
+        // Si markercluster falla, continuar solo con Leaflet
+        if ((window as any).L) resolve((window as any).L)
+        else reject('No se pudo cargar Leaflet')
+      }
+      document.head.appendChild(script2)
     }
     script.onerror = () => reject('No se pudo cargar Leaflet')
     document.head.appendChild(script)
@@ -95,7 +123,15 @@ export default function PoasMap({
         attribution: '&copy; OpenStreetMap',
       }).addTo(map)
 
-      const markersLayer = L.layerGroup().addTo(map)
+      // Usar clusterGroup si esta disponible, si no fallback a layerGroup
+      const markersLayer = (L.markerClusterGroup
+        ? L.markerClusterGroup({
+            showCoverageOnHover: false,
+            maxClusterRadius: 50,
+            spiderfyOnMaxZoom: true,
+          })
+        : L.layerGroup()
+      ).addTo(map)
       markersLayerRef.current = markersLayer
       mapInstanceRef.current = map
 
