@@ -17,9 +17,10 @@ import {
   MapPin, Trash2, CircleDot, CheckCircle2, PauseCircle,
   RefreshCw, Sparkles, TrendingDown, Eye, Heart, Bookmark,
   X, Search, KeyRound, EyeOff, Bell, BellOff, Mail, Phone, BadgeCheck,
-  Pencil,
+  Pencil, BarChart3,
 } from 'lucide-react'
 import { EditListingModal } from './edit-listing-modal'
+import { StatsSubTab } from './stats-subtab'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, type Listing } from '@/lib/market'
 
 type Offer = {
@@ -44,7 +45,7 @@ type SavedSearch = {
   createdAt: string
 }
 
-type SubTab = 'listings' | 'favorites' | 'offers' | 'searches'
+type SubTab = 'listings' | 'favorites' | 'offers' | 'searches' | 'stats'
 
 export default function MineTab({
   session, onDelete, onStatusChange, onLogin,
@@ -434,6 +435,7 @@ export default function MineTab({
     { id: 'favorites' as SubTab, label: 'Favoritos', count: favoriteListings.length, icon: <Heart className="h-3.5 w-3.5" /> },
     { id: 'offers' as SubTab, label: 'Ofertas', count: pendingOffers.length, icon: <TrendingDown className="h-3.5 w-3.5" /> },
     { id: 'searches' as SubTab, label: 'Búsquedas', count: savedSearches.length, icon: <Bookmark className="h-3.5 w-3.5" /> },
+    { id: 'stats' as SubTab, label: 'Estadísticas', count: 0, icon: <BarChart3 className="h-3.5 w-3.5" /> },
   ]
 
   return (
@@ -922,6 +924,9 @@ export default function MineTab({
           )}
         </>
       )}
+
+      {/* Sub-tab: Estadisticas */}
+      {subTab === 'stats' && <StatsSubTab />}
 
       {/* Diálogo: cambiar contraseña */}
       <Dialog open={showChangePassword} onOpenChange={setShowChangePassword}>

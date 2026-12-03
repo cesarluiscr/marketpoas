@@ -203,6 +203,8 @@ export default function HomeTab(props: any) {
                 <Coffee className="h-3.5 w-3.5" /> <span>Hecho en Poás</span>
               </div>
             </div>
+            {/* Carrusel de anuncios destacados */}
+            <PromotedCarousel listings={listings} onCardClick={onCardClick} session={session} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {listings.map((l: Listing, idx: number) => (<ListingCard key={l.id} listing={l} onClick={() => onCardClick(l)} index={idx} favorited={favoriteIds?.includes(l.id)} onToggleFavorite={onToggleFavorite} session={session} />))}
             </div>
@@ -475,6 +477,54 @@ function EmptyState({ hasFilters, onClear, onPublish }: { hasFilters: boolean; o
         <Button onClick={onPublish} className="bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] hover:from-[#062920] hover:to-[#0a3d2e] text-white gap-1.5 rounded-xl shadow-volcano">
           <Plus className="h-4 w-4" /> Publicar anuncio
         </Button>
+      </div>
+    </div>
+  )
+}
+
+// Carrusel horizontal con anuncios promovidos activos (scroll touch-friendly)
+function PromotedCarousel({ listings, onCardClick, session, favoriteIds, onToggleFavorite }: any) {
+  const promoted = listings.filter((l: Listing) =>
+    l.promoted && l.promotedUntil && new Date(l.promotedUntil) > new Date()
+  )
+  if (promoted.length === 0) return null
+
+  return (
+    <div className="mb-4">
+      <div className="flex items-center gap-1.5 mb-2">
+        <Sparkles className="h-3.5 w-3.5 text-[#d4a017]" aria-hidden="true" />
+        <span className="text-xs font-semibold text-[#0a3d2e] uppercase tracking-wide">Destacados</span>
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
+        {promoted.map((l: Listing) => (
+          <button
+            key={l.id}
+            onClick={() => onCardClick(l)}
+            className="snap-start shrink-0 w-64 text-left bg-white rounded-2xl overflow-hidden border border-[#d4a017]/40 ring-2 ring-[#d4a017]/20 hover:shadow-volcano-lg transition-all"
+            aria-label={`Ver anuncio destacado: ${l.title}`}
+          >
+            <div className="aspect-video bg-gradient-to-br from-[#fdf9ee] to-[#f5e8d0] relative overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {l.imageUrl ? (
+                <img src={l.imageUrl} alt={l.title} className="w-full h-full object-cover" loading="lazy" />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-4xl">
+                  <span aria-hidden="true">{CATEGORY_ICONS[l.category] ?? '📦'}</span>
+                </div>
+              )}
+              <div className="absolute top-2 right-2">
+                <Badge className="bg-gradient-to-r from-[#d4a017] to-[#f0c75e] text-[#0a3d2e] border-0 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                  <Sparkles className="h-2.5 w-2.5 mr-0.5 inline" /> Destacado
+                </Badge>
+              </div>
+            </div>
+            <div className="p-2.5">
+              <div className="font-semibold text-sm text-[#0a3d2e] truncate">{l.title}</div>
+              <div className="text-sm font-bold text-[#1a6b4a]">{formatCRC(l.price)}</div>
+              <div className="text-[10px] text-[#0a3d2e]/50 mt-0.5">{l.location}</div>
+            </div>
+          </button>
+        ))}
       </div>
     </div>
   )

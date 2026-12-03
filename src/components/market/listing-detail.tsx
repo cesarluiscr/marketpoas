@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Dialog, DialogContent, DialogTitle,
 } from '@/components/ui/dialog'
@@ -47,6 +47,10 @@ export default function ListingDetailModal({
   const [imgError, setImgError] = useState(false)
   const [activeImgIdx, setActiveImgIdx] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [panX, setPanX] = useState(0)
+  const [panY, setPanY] = useState(0)
+  const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null)
   // Galeria de imagenes: combinar images[] con imageUrl legacy
   const gallery: string[] = Array.isArray((listing as any).images) && (listing as any).images.length > 0
     ? (listing as any).images
@@ -769,26 +773,84 @@ export default function ListingDetailModal({
       {/* Lightbox: ver imagen ampliada */}
       {lightboxOpen && hasGallery && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
-          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center overflow-hidden touch-none"
+          onClick={() => { setLightboxOpen(false); setZoom(1); setPanX(0); setPanY(0) }}
           role="dialog"
           aria-modal="true"
           aria-label="Imagen ampliada"
         >
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false) }}
-            className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+            onClick={(e) => { e.stopPropagation(); setLightboxOpen(false); setZoom(1); setPanX(0); setPanY(0) }}
+            className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white z-10"
             aria-label="Cerrar"
           >
             <X className="h-6 w-6" />
           </button>
+
+          {/* Boton reset zoom */}
+          {zoom !== 1 && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setZoom(1); setPanX(0); setPanY(0) }}
+              className="absolute top-4 left-4 h-10 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm z-10"
+            >
+              Reset zoom ({Math.round(zoom * 100)}%)
+            </button>
+          )}
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={gallery[activeImgIdx]}
             alt={`${listing.title} - foto ${activeImgIdx + 1}`}
-            className="max-w-full max-h-full object-contain"
-            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full object-contain select-none"
+            style={{
+              transform: `translate(${panX}px, ${panY}px) scale(${zoom})`,
+              cursor: zoom > 1 ? 'grab' : 'zoom-in',
+              transition: dragRef.current ? 'none' : 'transform 0.2s ease-out',
+            }}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (zoom === 1) {
+                setZoom(2)
+              } else {
+                setZoom(1); setPanX(0); setPanY(0)
+              }
+            }}
+            onWheel={(e) => {
+              e.stopPropagation()
+              const next = Math.max(1, Math.min(4, zoom + (e.deltaY > 0 ? -0.2 : 0.2)))
+              setZoom(next)
+              if (next === 1) { setPanX(0); setPanY(0) }
+            }}
+            onMouseDown={(e) => {
+              if (zoom === 1) return
+              e.stopPropagation()
+              dragRef.current = { startX: e.clientX, startY: e.clientY, baseX: panX, baseY: panY }
+            }}
+            onMouseMove={(e) => {
+              if (!dragRef.current) return
+              e.stopPropagation()
+              setPanX(dragRef.current.baseX + (e.clientX - dragRef.current.startX))
+              setPanY(dragRef.current.baseY + (e.clientY - dragRef.current.startY))
+            }}
+            onMouseUp={() => { dragRef.current = null }}
+            onMouseLeave={() => { dragRef.current = null }}
+            onTouchStart={(e) => {
+              if (zoom === 1 || e.touches.length !== 1) return
+              e.stopPropagation()
+              const t = e.touches[0]
+              dragRef.current = { startX: t.clientX, startY: t.clientY, baseX: panX, baseY: panY }
+            }}
+            onTouchMove={(e) => {
+              if (!dragRef.current || e.touches.length !== 1) return
+              e.stopPropagation()
+              const t = e.touches[0]
+              setPanX(dragRef.current.baseX + (t.clientX - dragRef.current.startX))
+              setPanY(dragRef.current.baseY + (t.clientY - dragRef.current.startY))
+            }}
+            onTouchEnd={() => { dragRef.current = null }}
+            draggable={false}
           />
           {gallery.length > 1 && (
             <>

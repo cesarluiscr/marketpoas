@@ -16,6 +16,7 @@ export default function ChatTab({
 }: any) {
   const [chatInput, setChatInput] = useState('')
   const [chatSending, setChatSending] = useState(false)
+  const [isTyping, setIsTyping] = useState(false)
   const chatScrollRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
 
@@ -49,6 +50,7 @@ export default function ChatTab({
       if (res.ok) {
         setActiveMessages((prev: Message[]) => [...prev, data.message])
         setChatInput('')
+        setIsTyping(false)
       } else {
         // No se pudo enviar: dejamos el texto escrito para reintentar
         toast({ title: 'No se envió el mensaje', description: data.error || 'Revisa tu conexión e inténtalo de nuevo.', variant: 'destructive' })
@@ -155,12 +157,31 @@ export default function ChatTab({
                     )
                   })
                 )}
+                {/* Indicador "escribiendo..." */}
+                {isTyping && (
+                  <div className="flex justify-start">
+                    <div className="bg-white text-[#0a3d2e]/60 border border-[#0a3d2e]/10 px-3 py-2 rounded-2xl rounded-bl-sm">
+                      <span className="inline-flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0a3d2e]/40 animate-pulse" style={{ animationDelay: '0ms' }} />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0a3d2e]/40 animate-pulse" style={{ animationDelay: '150ms' }} />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0a3d2e]/40 animate-pulse" style={{ animationDelay: '300ms' }} />
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="p-3 border-t border-[#0a3d2e]/10 bg-white flex gap-2 items-end">
                 <Textarea
                   value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
+                  onChange={(e) => {
+                    setChatInput(e.target.value)
+                    if (e.target.value.trim()) {
+                      setIsTyping(true)
+                    } else {
+                      setIsTyping(false)
+                    }
+                  }}
                   placeholder="Escribe un mensaje..."
                   rows={1}
                   aria-label="Escribe un mensaje"
