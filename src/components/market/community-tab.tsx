@@ -127,9 +127,20 @@ export default function CommunityTab() {
 
   return (
     <main className="flex-1 mx-auto max-w-6xl w-full px-4 py-6">
-      <div className="mb-4">
-        <h2 className="text-xl font-bold text-[#0a3d2e]">Comunidad de Poás</h2>
-        <p className="text-sm text-[#0a3d2e]/60">Eventos, comercios locales, avisos de la municipalidad y estadísticas del cantón</p>
+      {/* Hero compacto de la comunidad */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0a3d2e] via-[#1a6b4a] to-[#2d8a6a] p-5 mb-5 shadow-volcano">
+        <div className="absolute top-0 right-0 w-32 h-32 opacity-10" aria-hidden="true">
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <path d="M0 80 L30 40 L50 60 L70 30 L100 80 Z" fill="#fdf9ee" />
+            <path d="M20 80 L50 20 L80 80 Z" fill="#fdf9ee" opacity="0.6" />
+          </svg>
+        </div>
+        <div className="relative">
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            🏛️ Comunidad de Poás
+          </h2>
+          <p className="text-sm text-white/80 mt-1">Eventos, comercios, avisos de la municipalidad y estadísticas del cantón</p>
+        </div>
       </div>
 
       {/* Sub-tabs */}
