@@ -364,12 +364,32 @@ export default function MineTab({
     if (actionLoading) return
     setActionLoading(`promote-${id}`)
     try {
-      const res = await fetch(`/api/listings/${id}/promote`, { method: 'POST' })
-      if (res.ok) {
-        toast({ title: 'Anuncio destacado', description: 'Aparecerá destacado por 7 días' })
-        fetchMyListings()
+      // Primero intentar Stripe (pagado)
+      const stripeRes = await fetch('/api/stripe/create-promotion-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ listingId: id }),
+      })
+      if (stripeRes.ok) {
+        const data = await stripeRes.json()
+        if (data.url) {
+          // Redirige a Stripe Checkout
+          window.location.href = data.url
+          return
+        }
+      }
+      if (stripeRes.status === 503) {
+        // Stripe no configurado: usar modo gratis (legacy)
+        const res = await fetch(`/api/listings/${id}/promote`, { method: 'POST' })
+        if (res.ok) {
+          toast({ title: 'Anuncio destacado (gratis)', description: 'Aparecerá destacado por 7 días' })
+          fetchMyListings()
+        } else {
+          const data = await res.json()
+          toast({ title: 'No se pudo destacar', description: data.error, variant: 'destructive' })
+        }
       } else {
-        toast({ title: 'No se pudo destacar', variant: 'destructive' })
+        toast({ title: 'No se pudo iniciar el pago', variant: 'destructive' })
       }
     } catch {
       toast({ title: 'Error de red', variant: 'destructive' })
