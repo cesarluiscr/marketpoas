@@ -457,13 +457,12 @@ function ListingCard({ listing, onClick, index, favorited, onToggleFavorite, ses
   )
 }
 
+import { VolcanoIllustration } from './empty-state'
+
 function EmptyState({ hasFilters, onClear, onPublish }: { hasFilters: boolean; onClear: () => void; onPublish: () => void }) {
   return (
     <div className="text-center py-16 px-4">
-      <div className="relative inline-block mb-5" aria-hidden="true">
-        <div className="text-6xl">🌋</div>
-        <div className="absolute -top-1 -right-1 text-2xl animate-pulse">✨</div>
-      </div>
+      <VolcanoIllustration size={140} className="mx-auto mb-4" />
       <h3 className="text-xl font-bold text-[#0a3d2e] mb-2">
         {hasFilters ? 'No hay anuncios con esos filtros' : 'Todavía no hay anuncios'}
       </h3>

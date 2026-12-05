@@ -19,7 +19,7 @@ export default function PublishModal({
   open: boolean
   onOpenChange: (v: boolean) => void
   session: any
-  onPublished: () => void
+  onPublished: (listing?: any) => void
   isAdmin?: boolean
 }) {
   const { toast } = useToast()
@@ -128,7 +128,7 @@ export default function PublishModal({
         metaAreaM2: '', metaBedrooms: '', metaBathrooms: '',
         metaSize: '', metaWeight: '', metaCapacity: '',
       })
-      onPublished()
+      onPublished(data.listing)
     } catch {
       toast({ title: 'Error de red', variant: 'destructive' })
     } finally {

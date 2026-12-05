@@ -844,7 +844,14 @@ function HomeContent() {
           onOpenChange={setPublishOpen}
           session={session}
           isAdmin={isAdmin}
-          onPublished={() => { fetchListings(); fetchStats() }}
+          onPublished={(listing?: any) => {
+            fetchListings()
+            fetchStats()
+            if (listing?.id) {
+              setSelectedListing(listing)
+            }
+            toast({ title: '¡Anuncio publicado! 🌋', description: 'Tu anuncio ya está visible en el marketplace' })
+          }}
         />
       )}
 
