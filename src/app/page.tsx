@@ -58,6 +58,8 @@ import PublishModal from '@/components/market/publish-modal'
 import ListingDetailModal from '@/components/market/listing-detail'
 import LoginModal from '@/components/market/login-modal'
 import { OnboardingModal, useOnboarding } from '@/components/market/onboarding-modal'
+import { usePullToRefresh, PullToRefreshIndicator } from '@/hooks/use-pull-to-refresh'
+import { ConnectionStatus } from '@/components/market/connection-status'
 
 type Tab = 'home' | 'map' | 'chat' | 'mine' | 'community' | 'admin'
 
@@ -75,12 +77,17 @@ function HomeContent() {
   const { locale, setLocale } = useI18n()
   const { toast } = useToast()
   const { showOnboarding, setShowOnboarding } = useOnboarding()
+  const { pullDistance, isRefreshing } = usePullToRefresh(async () => {
+    await fetchListings()
+    await fetchStats()
+  })
 
   const [tab, setTab] = useState<Tab>('home')
   const [listings, setListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({ total: 0, venta: 0, compra: 0 })
   const [unreadCount, setUnreadCount] = useState(0)
+  const [notifUnread, setNotifUnread] = useState(0)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<'todas' | 'venta' | 'compra'>('todas')
@@ -190,13 +197,21 @@ function HomeContent() {
   const fetchUnread = useCallback(async () => {
     if (status !== 'authenticated') {
       setUnreadCount(0)
+      setNotifUnread(0)
       return
     }
     try {
-      const res = await fetch('/api/me/unread')
-      if (res.ok) {
-        const data = await res.json()
+      const [unreadRes, notifRes] = await Promise.all([
+        fetch('/api/me/unread'),
+        fetch('/api/notifications'),
+      ])
+      if (unreadRes.ok) {
+        const data = await unreadRes.json()
         setUnreadCount(data.unread ?? 0)
+      }
+      if (notifRes.ok) {
+        const data = await notifRes.json()
+        setNotifUnread(data.unread ?? 0)
       }
     } catch {}
   }, [status])
@@ -263,6 +278,20 @@ function HomeContent() {
       setFavoriteIds([])
     }
   }, [session])
+
+  // Confirmar antes de salir si hay cambios sin guardar
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const handler = (e: BeforeUnloadEvent) => {
+      if (publishOpen || loginOpen) {
+        e.preventDefault()
+        e.returnValue = ''
+        return ''
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [publishOpen, loginOpen])
 
   // Service Worker (PWA)
   useEffect(() => {
@@ -502,7 +531,9 @@ function HomeContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fdf9ee] pattern-coffee pb-16 lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#fdf9ee] pattern-coffee pb-16 lg:pb-0 relative">
+      <ConnectionStatus />
+      <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* HEADER */}
       <header className="sticky top-0 z-40 w-full border-b border-[#0a3d2e]/10 glass">
         {/* Fila 1: logo + botones (sin buscador en mobile) */}
@@ -784,6 +815,7 @@ function HomeContent() {
           onClick={() => (session ? setTab('mine') : setLoginOpen(true))}
           icon={<UserIcon className="h-5 w-5" />}
           label="Míos"
+          badge={notifUnread > 0 ? notifUnread : undefined}
         />
         {isAdmin && (
           <NavButton
