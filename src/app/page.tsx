@@ -60,6 +60,7 @@ import LoginModal from '@/components/market/login-modal'
 import { OnboardingModal, useOnboarding } from '@/components/market/onboarding-modal'
 import { usePullToRefresh, PullToRefreshIndicator } from '@/hooks/use-pull-to-refresh'
 import { ConnectionStatus } from '@/components/market/connection-status'
+import { NotificationBell } from '@/components/market/notification-bell'
 
 type Tab = 'home' | 'map' | 'chat' | 'mine' | 'community' | 'admin'
 
@@ -639,6 +640,9 @@ function HomeContent() {
           >
             {locale === 'es' ? 'ES' : 'EN'}
           </Button>
+
+          {/* Campana de notificaciones (solo logueado) */}
+          {session && <NotificationBell session={session} />}
 
           {/* Toggle tema */}
           <Button
