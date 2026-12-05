@@ -23,10 +23,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
     for (const l of listings) {
       entries.push({
-        url: `${SITE_URL}/?listing=${l.id}`,
+        url: `${SITE_URL}/anuncio/${l.id}`,
         lastModified: l.updatedAt,
         changeFrequency: 'weekly',
-        priority: 0.7,
+        priority: 0.8,
       })
     }
   } catch {
