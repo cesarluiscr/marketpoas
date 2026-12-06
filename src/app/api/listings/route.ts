@@ -161,6 +161,21 @@ export async function POST(request: NextRequest) {
     }
     const body = await request.json()
 
+    // Limite de 50 anuncios activos por usuario (100 si esta verificado)
+    const activeCount = await db.listing.count({
+      where: { userId: session.user.id, status: 'activo' },
+    })
+    const user = await db.user.findUnique({
+      where: { id: session.user.id },
+      select: { kycStatus: true },
+    })
+    const limit = user?.kycStatus === 'verificado' ? 100 : 50
+    if (activeCount >= limit) {
+      return NextResponse.json({
+        error: `Has alcanzado el límite de ${limit} anuncios activos. Elimina o pausa algunos para publicar nuevos.`,
+      }, { status: 400 })
+    }
+
     const {
       type,
       title,
@@ -201,6 +216,22 @@ export async function POST(request: NextRequest) {
     if (!title || title.trim().length < 3) {
       return NextResponse.json({ error: 'Título muy corto' }, { status: 400 })
     }
+    // Deteccion de duplicados: mismo titulo + categoria en los ultimos 30 dias
+    const existingDup = await db.listing.findFirst({
+      where: {
+        userId: session.user.id,
+        title: { contains: title.trim(), mode: 'insensitive' },
+        category,
+        status: 'activo',
+        createdAt: { gt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+      },
+      select: { id: true, title: true },
+    })
+    if (existingDup) {
+      return NextResponse.json({
+        error: 'Ya tienes un anuncio activo con un título similar. Considera editarlo en lugar de crear uno nuevo.',
+      }, { status: 409 })
+    }
     if (!description || description.trim().length < 10) {
       return NextResponse.json({ error: 'Descripción muy corta' }, { status: 400 })
     }
@@ -212,6 +243,11 @@ export async function POST(request: NextRequest) {
     }
     if (!contactName || !contactPhone) {
       return NextResponse.json({ error: 'Contacto requerido' }, { status: 400 })
+    }
+    // Validar telefono formato Costa Rica (8 digitos, permite guiones/espacios)
+    const phoneDigits = contactPhone.replace(/[^0-9]/g, '')
+    if (phoneDigits.length < 8 || phoneDigits.length > 11) {
+      return NextResponse.json({ error: 'Teléfono inválido. Usa formato costa ricense: 8888-8888' }, { status: 400 })
     }
 
     const coords = DISTRICT_COORDS[location] ?? DISTRICT_COORDS['San Pedro']

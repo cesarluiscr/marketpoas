@@ -28,6 +28,7 @@ import {
   Bookmark,
   RefreshCw,
   Camera,
+  Eye,
 } from 'lucide-react'
 import {
   CATEGORIES,
@@ -204,6 +205,39 @@ export default function HomeTab(props: any) {
                 <Coffee className="h-3.5 w-3.5" /> <span>Hecho en Poás</span>
               </div>
             </div>
+            {/* Anuncio del dia (el mas visto de la lista) */}
+            {listings.length > 0 && !hasActiveFilters && (() => {
+              const topListing = [...listings].sort((a, b) => (b.views || 0) - (a.views || 0))[0]
+              if (!topListing || (topListing.views || 0) < 5) return null
+              return (
+                <div className="mb-4">
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <span className="text-xs font-semibold text-[#0a3d2e] uppercase tracking-wide">🔥 Anuncio popular del día</span>
+                  </div>
+                  <button
+                    onClick={() => onCardClick(topListing)}
+                    className="w-full flex items-center gap-3 bg-gradient-to-r from-[#0a3d2e] to-[#1a6b4a] text-white rounded-2xl p-3 hover:shadow-volcano-lg transition-all hover:-translate-y-0.5"
+                  >
+                    <div className="h-16 w-16 rounded-xl bg-white/10 flex items-center justify-center text-3xl shrink-0 overflow-hidden">
+                      {topListing.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={topListing.imageUrl} alt={topListing.title} className="w-full h-full object-cover" />
+                      ) : (
+                        <span aria-hidden="true">{CATEGORY_ICONS[topListing.category] ?? '📦'}</span>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 text-left">
+                      <div className="font-semibold text-sm truncate">{topListing.title}</div>
+                      <div className="text-lg font-bold">{formatCRC(topListing.price)}</div>
+                      <div className="text-xs text-white/70 flex items-center gap-1">
+                        <Eye className="h-3 w-3" aria-hidden="true" /> {topListing.views || 0} vistas · {topListing.location}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              )
+            })()}
+
             {/* Carrusel de anuncios destacados */}
             <PromotedCarousel listings={listings} onCardClick={onCardClick} session={session} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">

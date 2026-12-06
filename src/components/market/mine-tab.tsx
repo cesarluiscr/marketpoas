@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { EditListingModal } from './edit-listing-modal'
 import { StatsSubTab } from './stats-subtab'
+import { InviteFriends } from './invite-friends'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, type Listing } from '@/lib/market'
 
 type Offer = {
@@ -497,6 +498,7 @@ export default function MineTab({
             <KeyRound className="h-4 w-4" />
             <span className="hidden sm:inline">Cambiar contraseña</span>
           </Button>
+          <InviteFriends session={session} className="h-9 sm:h-10" />
         </div>
       </div>
 
