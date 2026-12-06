@@ -41,6 +41,7 @@ import {
   Moon,
   Sparkles,
   Shield,
+  RefreshCw,
 } from 'lucide-react'
 import type { Listing } from '@/lib/market'
 import type { ConversationWithMeta, Message } from '@/components/market/types'
@@ -355,10 +356,13 @@ function HomeContent() {
     return () => { socket.off('new_message', handler) }
   }, [activeConversation, fetchConversations, fetchUnread, conversations, session?.user, toast])
 
-  // Debounced search
+  // Debounced search con indicador visual
+  const [searching, setSearching] = useState(false)
   useEffect(() => {
-    const t = setTimeout(() => fetchListings(), 300)
-    return () => clearTimeout(t)
+    if (!searchQuery.trim()) return
+    setSearching(true)
+    const t = setTimeout(() => { fetchListings(); setSearching(false) }, 300)
+    return () => { clearTimeout(t); setSearching(false) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery])
 
@@ -579,10 +583,15 @@ function HomeContent() {
                 placeholder="Buscar anuncios en Poás..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-11 pr-3 h-11 border-[#0a3d2e]/15 bg-white/70 focus-visible:ring-[#1a6b4a] focus-visible:border-[#1a6b4a] rounded-xl placeholder:text-[#0a3d2e]/50"
+                className="w-full pl-11 pr-10 h-11 border-[#0a3d2e]/15 bg-white/70 focus-visible:ring-[#1a6b4a] focus-visible:border-[#1a6b4a] rounded-xl placeholder:text-[#0a3d2e]/50"
                 aria-label="Buscar anuncios en MarketPoás"
               />
-              {searchQuery && (
+              {searching && (
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <RefreshCw className="h-4 w-4 text-[#1a6b4a] animate-spin" />
+                </div>
+              )}
+              {!searching && searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#0a3d2e]/40 hover:text-[#0a3d2e] rounded-md hover:bg-[#0a3d2e]/5 transition-colors"
@@ -697,7 +706,8 @@ function HomeContent() {
         )}
       </header>
 
-      {/* CONTENT */}
+      {/* CONTENT con transicion fade entre tabs */}
+      <div key={tab} className="flex-1 animate-fade-in">
       {tab === 'home' && (
         <HomeTab
           listings={listings}
@@ -731,6 +741,7 @@ function HomeContent() {
           setMaxPrice={setMaxPrice}
           conditionFilter={conditionFilter}
           setConditionFilter={setConditionFilter}
+          searching={searching}
         />
       )}
 
@@ -803,6 +814,7 @@ function HomeContent() {
           </div>
         </div>
       </footer>
+      </div>{/* fin CONTENT con fade */}
 
       {/* BOTTOM NAV (mobile) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#0a3d2e]/10 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">

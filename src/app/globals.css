@@ -286,6 +286,15 @@
   animation: fadeInUp 0.4s ease-out backwards;
 }
 
+/* Transicion fade entre pestañas */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out;
+}
+
 /* Smooth focus ring */
 .focus-ring:focus-visible {
   outline: none;

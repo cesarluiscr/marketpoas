@@ -49,6 +49,7 @@ export default function HomeTab(props: any) {
     hasMore, loadingMore, onLoadMore,
     minPrice, setMinPrice, maxPrice, setMaxPrice,
     conditionFilter, setConditionFilter,
+    searching,
   } = props
 
   const [filtersOpen, setFiltersOpen] = useState(false)
