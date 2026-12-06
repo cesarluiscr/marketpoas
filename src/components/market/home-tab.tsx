@@ -55,6 +55,14 @@ export default function HomeTab(props: any) {
 
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [nearMeLoading, setNearMeLoading] = useState(false)
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({})
+
+  useEffect(() => {
+    fetch('/api/categories/counts')
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (d?.counts) setCategoryCounts(d.counts) })
+      .catch(() => {})
+  }, [listings.length])
 
   return (
     <>

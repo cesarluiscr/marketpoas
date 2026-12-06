@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { hashPassword } from '@/lib/password'
 import { rateLimit, getClientIp } from '@/lib/rate-limit'
+import { notify } from '@/lib/notify'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,6 +60,14 @@ export async function POST(request: NextRequest) {
         phone: phone?.trim() || null,
         passwordHash: hashPassword(password),
       },
+    })
+
+    // Notificacion de bienvenida con tips
+    await notify(user.id, {
+      type: 'system',
+      title: '¡Bienvenido a MarketPoás! 🌋',
+      body: 'Tips: 1) Publica tu primer anuncio con fotos. 2) Explora el mapa del cantón. 3) Verifica tu identidad para mayor confianza.',
+      link: '/',
     })
 
     return NextResponse.json({

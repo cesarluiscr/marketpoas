@@ -12,7 +12,7 @@ import {
   MapPin, Tag, Phone, MessageCircle, MessageSquare, Sprout,
   Heart, Share2, Star, Eye, Send, TrendingDown, Sparkles, TrendingUp,
   Info, Package, Hash, Calendar, Clock, BadgeCheck, Flag, Gauge, Ruler, Bed, Bath, Weight,
-  X, ChevronLeft, ChevronRight, Ban, ExternalLink,
+  X, ChevronLeft, ChevronRight, Ban, ExternalLink, QrCode,
 } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime, CATEGORY_ICONS, CATEGORY_FIELDS, type Listing } from '@/lib/market'
 import { useToast } from '@/hooks/use-toast'
@@ -21,6 +21,7 @@ import { OfferModal } from './offer-modal'
 import { ReviewModal } from './review-modal'
 import { ReportModal } from './report-modal'
 import { SellerProfileModal } from './seller-profile-modal'
+import { QRModal } from './qr-modal'
 import MiniMap from './mini-map'
 
 type Question = {
@@ -60,6 +61,7 @@ export default function ListingDetailModal({
   const [blocked, setBlocked] = useState(false)
   const [blockLoading, setBlockLoading] = useState(false)
   const [showSellerProfile, setShowSellerProfile] = useState(false)
+  const [showQR, setShowQR] = useState(false)
   const [views, setViews] = useState(listing.views || 0)
   const [favoritedCount, setFavoritedCount] = useState(0)
   const [questions, setQuestions] = useState<Question[]>([])
@@ -401,6 +403,9 @@ export default function ListingDetailModal({
                 </button>
                 <button onClick={handleShareWhatsApp} className="h-9 w-9 rounded-full bg-[#25D366]/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-[#25D366] transition-colors" aria-label="Compartir por WhatsApp" title="Compartir en WhatsApp">
                   <MessageCircle className="h-4 w-4 text-white" />
+                </button>
+                <button onClick={() => setShowQR(true)} className="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors" aria-label="Código QR" title="Código QR del anuncio">
+                  <QrCode className="h-4 w-4 text-[#0a3d2e]" />
                 </button>
                 <button onClick={handleToggleFav} className="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors" aria-label="Favorito">
                   <Heart className={`h-4 w-4 ${favorited ? 'fill-[#c2185b] text-[#c2185b]' : 'text-[#0a3d2e]'}`} />
@@ -768,6 +773,14 @@ export default function ListingDetailModal({
           onOpenChange(false)
           setTimeout(() => onCardClick?.(l), 100)
         }}
+      />
+
+      {/* QR del anuncio */}
+      <QRModal
+        open={showQR}
+        onOpenChange={setShowQR}
+        url={`${typeof window !== 'undefined' ? window.location.origin : 'https://marketpoas.vercel.app'}/?listing=${listing.id}`}
+        title={listing.title}
       />
 
       {/* Lightbox: ver imagen ampliada */}
