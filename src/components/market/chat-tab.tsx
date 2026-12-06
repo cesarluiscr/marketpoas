@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { ArrowLeft, Send, Tag } from 'lucide-react'
+import { ArrowLeft, Send, Tag, BadgeCheck } from 'lucide-react'
 import { formatCRCFull, formatRelativeTime } from '@/lib/market'
 import { useToast } from '@/hooks/use-toast'
 import type { ConversationWithMeta, Message } from '@/components/market/types'
@@ -17,6 +17,9 @@ export default function ChatTab({
   const [chatInput, setChatInput] = useState('')
   const [chatSending, setChatSending] = useState(false)
   const [isTyping, setIsTyping] = useState(false)
+  const [userSearch, setUserSearch] = useState('')
+  const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searching, setSearching] = useState(false)
   const chatScrollRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
 
@@ -70,6 +73,52 @@ export default function ChatTab({
           <div className="p-4 border-b border-[#0a3d2e]/10 bg-[#fdf9ee]">
             <h2 className="font-bold text-[#0a3d2e]">Conversaciones</h2>
             <p className="text-xs text-[#0a3d2e]/60">{conversations.length} {conversations.length === 1 ? 'chat' : 'chats'}</p>
+            {/* Buscar usuarios */}
+            <input
+              type="text"
+              value={userSearch}
+              onChange={(e) => {
+                setUserSearch(e.target.value)
+                if (e.target.value.trim().length >= 2) {
+                  setSearching(true)
+                  fetch(`/api/users/search?q=${encodeURIComponent(e.target.value.trim())}`)
+                    .then((r) => r.ok ? r.json() : null)
+                    .then((d) => setSearchResults(d?.users || []))
+                    .catch(() => setSearchResults([]))
+                    .finally(() => setSearching(false))
+                } else {
+                  setSearchResults([])
+                }
+              }}
+              placeholder="Buscar persona por nombre..."
+              className="mt-2 w-full text-xs rounded-xl border border-[#0a3d2e]/15 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1a6b4a]/30"
+            />
+            {searchResults.length > 0 && (
+              <div className="mt-1 space-y-1 max-h-40 overflow-y-auto">
+                {searchResults.map((u) => (
+                  <button
+                    key={u.id}
+                    onClick={() => {
+                      // Crear conversacion con este usuario (usando un listing dummy o directo)
+                      // Por simplicidad, mostramos un toast y dejamos que el usuario encuentre un anuncio
+                      toast({ title: 'Para chatear con esta persona', description: 'Ve a uno de sus anuncios y toca "Chatear".' })
+                      setUserSearch('')
+                      setSearchResults([])
+                    }}
+                    className="w-full flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#0a3d2e]/5 text-left"
+                  >
+                    <div className="h-7 w-7 rounded-full bg-gradient-to-br from-[#1a6b4a] to-[#0a3d2e] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+                      {u.name?.charAt(0).toUpperCase() ?? '?'}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium text-[#0a3d2e] truncate">{u.name}</div>
+                      <div className="text-[10px] text-[#0a3d2e]/50 truncate">{u.email}</div>
+                    </div>
+                    {u.kycStatus === 'verificado' && <BadgeCheck className="h-3 w-3 text-[#1a6b4a] shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <ScrollArea className="flex-1">
             {conversations.length === 0 ? (
@@ -151,7 +200,22 @@ export default function ChatTab({
                       <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                         <div className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-sm ${mine ? 'bg-gradient-to-br from-[#0a3d2e] to-[#1a6b4a] text-white rounded-br-sm' : 'bg-white text-[#0a3d2e] border border-[#0a3d2e]/10 rounded-bl-sm'}`}>
                           <div>{m.body}</div>
-                          <div className={`text-[10px] mt-1 ${mine ? 'text-white/60' : 'text-[#0a3d2e]/50'}`}>{formatRelativeTime(m.createdAt)}</div>
+                          <div className={`text-[10px] mt-1 flex items-center gap-1 ${mine ? 'text-white/60' : 'text-[#0a3d2e]/50'}`}>
+                            {formatRelativeTime(m.createdAt)}
+                            {mine && (
+                              <span className="inline-flex">
+                                {(m as any).read ? (
+                                  <svg viewBox="0 0 24 16" className="h-2.5 w-4 fill-current" aria-label="Visto">
+                                    <path d="M1 8 L5 12 L13 4 M7 12 L15 4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+                                  </svg>
+                                ) : (
+                                  <svg viewBox="0 0 24 16" className="h-2.5 w-3 fill-current opacity-50" aria-label="Enviado">
+                                    <path d="M1 8 L5 12 L13 4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+                                  </svg>
+                                )}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     )

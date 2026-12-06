@@ -340,13 +340,20 @@ function HomeContent() {
     const handler = (message: Message) => {
       if (activeConversation && message.conversationId === activeConversation.id) {
         setActiveMessages((prev) => [...prev, message])
+      } else {
+        // Toast de nuevo mensaje si no estamos en esa conversacion
+        const conv = conversations.find((c) => c.id === message.conversationId)
+        const otherName = conv
+          ? (conv.fromUser.id === (session?.user as any)?.id ? conv.toUser.name : conv.fromUser.name) || 'Alguien'
+          : 'Alguien'
+        toast({ title: `Nuevo mensaje de ${otherName}`, description: message.body?.slice(0, 80) })
       }
       fetchConversations()
       fetchUnread()
     }
     socket.on('new_message', handler)
     return () => { socket.off('new_message', handler) }
-  }, [activeConversation, fetchConversations, fetchUnread])
+  }, [activeConversation, fetchConversations, fetchUnread, conversations, session?.user, toast])
 
   // Debounced search
   useEffect(() => {
