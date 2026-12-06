@@ -58,3 +58,4 @@ android-app/local.properties
 tool-results/
 *.aab
 download/*.aab
+cmdline.zip
