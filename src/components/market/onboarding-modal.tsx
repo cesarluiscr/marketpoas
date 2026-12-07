@@ -50,7 +50,11 @@ export function OnboardingModal({ open, onOpenChange }: { open: boolean; onOpenC
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm rounded-3xl border-[#0a3d2e]/15 bg-white text-[#0a3d2e]" aria-describedby={undefined}>
+      <DialogContent
+        className="max-w-sm rounded-3xl border-[#0a3d2e]/15"
+        style={{ backgroundColor: '#ffffff', color: '#0a3d2e' }}
+        aria-describedby={undefined}
+      >
         {/* Indicador de progreso */}
         <div className="flex gap-1.5 justify-center pt-1">
           {steps.map((_, i) => (
