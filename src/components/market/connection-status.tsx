@@ -43,7 +43,7 @@ export function ConnectionStatus() {
 
   if (offline) {
     return (
-      <div className="fixed top-0 inset-x-0 z-[60] bg-red-600 text-white text-center text-xs py-1.5 px-4 flex items-center justify-center gap-1.5">
+      <div className="fixed top-0 inset-x-0 z-[35] bg-red-600 text-white text-center text-xs py-1.5 px-4 flex items-center justify-center gap-1.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 6px)' }}>
         <WifiOff className="h-3.5 w-3.5 shrink-0" />
         Sin conexión a internet. Algunas funciones pueden no estar disponibles.
       </div>
@@ -52,7 +52,7 @@ export function ConnectionStatus() {
 
   if (slow) {
     return (
-      <div className="fixed top-0 inset-x-0 z-[60] bg-amber-500 text-white text-center text-xs py-1.5 px-4 flex items-center justify-center gap-1.5">
+      <div className="fixed top-0 inset-x-0 z-[35] bg-amber-500 text-white text-center text-xs py-1.5 px-4 flex items-center justify-center gap-1.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 6px)' }}>
         <Wifi className="h-3.5 w-3.5 shrink-0" />
         Conexión lenta detectada. La app puede tardar más de lo normal.
       </div>

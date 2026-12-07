@@ -547,7 +547,7 @@ function HomeContent() {
       <ConnectionStatus />
       <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} />
       {/* HEADER */}
-      <header className="sticky top-0 z-40 w-full border-b border-[#0a3d2e]/10 glass">
+      <header className="sticky top-0 z-40 w-full border-b border-[#0a3d2e]/10 glass" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         {/* Fila 1: logo + botones (sin buscador en mobile) */}
         <div className="mx-auto max-w-6xl px-2 sm:px-4 py-2 sm:py-2.5 flex items-center gap-1.5 sm:gap-3">
           <button
@@ -817,7 +817,7 @@ function HomeContent() {
       </div>{/* fin CONTENT con fade */}
 
       {/* BOTTOM NAV (mobile) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#0a3d2e]/10 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#0a3d2e]/10 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <NavButton active={tab === 'home'} onClick={() => setTab('home')} icon={<HomeIcon className="h-5 w-5" />} label="Inicio" />
         <NavButton active={tab === 'map'} onClick={() => setTab('map')} icon={<MapIcon className="h-5 w-5" />} label="Mapa" />
         <NavButton

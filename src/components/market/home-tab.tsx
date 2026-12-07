@@ -377,7 +377,7 @@ export default function HomeTab(props: any) {
   )
 }
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 function HeroStat({ icon, value, label, accent }: { icon: React.ReactNode; value: number; label: string; accent: 'gold' | 'strawberry' }) {
   const accentBg = accent === 'gold' ? 'bg-[#d4a017]/20 text-[#f0c75e]' : 'bg-[#c2185b]/25 text-[#ec4899]'

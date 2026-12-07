@@ -9,11 +9,11 @@ export async function GET() {
     const result = await db.listing.groupBy({
       by: ['category'],
       where: { status: 'activo' },
-      _count: { _all: true },
+      _count: true,
     })
     const counts: Record<string, number> = {}
-    for (const r of result) {
-      counts[r.category] = r._all
+    for (const r of result as any[]) {
+      counts[r.category] = r._count
     }
     return NextResponse.json({ counts })
   } catch {

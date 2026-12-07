@@ -6,15 +6,14 @@ export const dynamic = 'force-static'
 
 export async function GET() {
   try {
-    const apkPath = path.join(__dirname, 'MarketPoas.apk')
+    const apkPath = path.join(process.cwd(), 'src/app/api/download-apk/MarketPoas.apk')
     let buffer: Buffer
     try {
       buffer = fs.readFileSync(apkPath)
     } catch {
-      // Intentar ruta alternativa
-      buffer = fs.readFileSync(path.join(process.cwd(), 'src/app/api/download-apk/MarketPoas.apk'))
+      buffer = fs.readFileSync(path.join(process.cwd(), 'public', 'MarketPoas.apk'))
     }
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       headers: {
         'Content-Type': 'application/vnd.android.package-archive',
         'Content-Disposition': 'attachment; filename="MarketPoas.apk"',
@@ -22,6 +21,6 @@ export async function GET() {
       },
     })
   } catch {
-    return NextResponse.json({ error: 'APK no disponible en este momento. Descarga directa desde el repositorio.' }, { status: 404 })
+    return NextResponse.json({ error: 'APK no disponible en este momento' }, { status: 404 })
   }
 }
