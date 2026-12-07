@@ -17,14 +17,17 @@ export function SellerProfileModal({
   onCardClick: (l: Listing) => void
 }) {
   const [data, setData] = useState<any>(null)
+  const [badges, setBadges] = useState<any>(null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (!open || !sellerId) return
     setLoading(true)
-    fetch(`/api/users/${sellerId}/profile`)
-      .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d) setData(d) })
+    Promise.all([
+      fetch(`/api/users/${sellerId}/profile`).then((r) => r.ok ? r.json() : null),
+      fetch(`/api/users/${sellerId}/badges`).then((r) => r.ok ? r.json() : null),
+    ])
+      .then(([d, b]) => { if (d) setData(d); if (b) setBadges(b) })
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [open, sellerId])
@@ -74,6 +77,24 @@ export function SellerProfileModal({
                     </Badge>
                   )}
                 </div>
+
+                {/* Nivel del vendedor (gamificacion) */}
+                {badges?.level && (
+                  <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ backgroundColor: `${badges.level.color}15`, color: badges.level.color }}>
+                    🏆 {badges.level.label} · {badges.level.points} pts
+                  </div>
+                )}
+
+                {/* Badges de actividad */}
+                {badges?.badges?.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {badges.badges.map((b: any, i: number) => (
+                      <Badge key={i} className="border-0 text-[10px] font-semibold rounded-full" style={{ backgroundColor: `${b.color}15`, color: b.color }}>
+                        ✓ {b.label}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

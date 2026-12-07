@@ -50,17 +50,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'El archivo no es una imagen válida' }, { status: 400 })
     }
 
-    // Re-escalar la imagen si es muy grande, usando sharp
+    // Re-escalar, recortar al centro (cover crop) y mejorar la imagen con sharp
     let processedBuffer: Buffer = buffer
     let mime = file.type
     try {
       const sharp = (await import('sharp')).default
       const meta = await sharp(buffer).metadata()
-      const maxDim = 1280 // ancho/alzo maximo
-      if (meta.width && meta.width > maxDim) {
+      const maxDim = 1280
+      const targetRatio = 1 // cuadrado (1:1) — ideal para grilla de anuncios
+
+      if (meta.width && meta.height) {
+        // Calcular dimensiones de recorte centrado
+        let cropW = meta.width
+        let cropH = meta.height
+        if (meta.width > meta.height) {
+          cropW = meta.height
+        } else {
+          cropH = meta.width
+        }
+        const left = Math.floor((meta.width - cropW) / 2)
+        const top = Math.floor((meta.height - cropH) / 2)
+
         processedBuffer = Buffer.from(await sharp(buffer)
+          .extract({ left, top, width: cropW, height: cropH })
           .resize(maxDim, maxDim, { fit: 'inside', withoutEnlargement: true })
-          .jpeg({ quality: 82, mozjpeg: true })
+          .jpeg({ quality: 85, mozjpeg: true })
           .toBuffer())
         mime = 'image/jpeg'
       } else if (buffer.length > MAX_BYTES) {

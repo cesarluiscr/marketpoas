@@ -119,6 +119,7 @@ model Listing {
   // Negociación e intercambio
   negotiable  Boolean  @default(false)
   exchangeFor String?  // Si acepta trueque, qué busca a cambio
+  delivery    Boolean  @default(false) // Acepta envio (true) o solo retiro en persona (false)
   previousPrice Float? // Si bajó el precio, mostrar antes
   // Campos personalizados (meta) por categoría
   metaKm        Int?      // Vehículos: kilometraje

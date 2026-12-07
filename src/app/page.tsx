@@ -358,6 +358,25 @@ function HomeContent() {
 
   // Debounced search con indicador visual
   const [searching, setSearching] = useState(false)
+  const [searchHistory, setSearchHistory] = useState<string[]>([])
+
+  // Cargar historial de busqueda del localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('marketpoas-search-history')
+      if (saved) setSearchHistory(JSON.parse(saved).slice(0, 5))
+    } catch {}
+  }, [])
+
+  // Guardar en historial cuando se busca
+  useEffect(() => {
+    if (!searchQuery.trim() || searchQuery.trim().length < 3) return
+    setSearchHistory((prev) => {
+      const next = [searchQuery.trim(), ...prev.filter((s) => s !== searchQuery.trim())].slice(0, 5)
+      try { localStorage.setItem('marketpoas-search-history', JSON.stringify(next)) } catch {}
+      return next
+    })
+  }, [searchQuery])
   useEffect(() => {
     if (!searchQuery.trim()) return
     setSearching(true)
@@ -701,6 +720,20 @@ function HomeContent() {
               >
                 <X className="h-5 w-5" />
               </button>
+            )}
+            {/* Historial de busqueda */}
+            {!searchQuery && searchHistory.length > 0 && (
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar mt-2">
+                {searchHistory.map((s, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setSearchQuery(s)}
+                    className="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-[#0a3d2e]/8 text-[#0a3d2e]/70 hover:bg-[#0a3d2e]/12 transition-colors"
+                  >
+                    🕐 {s}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         )}

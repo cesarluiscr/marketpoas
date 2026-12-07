@@ -53,6 +53,12 @@ export async function GET(request: NextRequest) {
     if (condition && condition !== 'todas' && ['nuevo', 'usado'].includes(condition)) {
       where.condition = condition
     }
+    if (searchParams.get('delivery') === 'true') {
+      where.delivery = true
+    }
+    if (searchParams.get('pickup') === 'true') {
+      where.delivery = false
+    }
 
     // Búsqueda insensible a acentos y mayúsculas
     if (search) {
@@ -195,7 +201,7 @@ export async function POST(request: NextRequest) {
       metaAreaM2, metaBedrooms, metaBathrooms,
       metaSize, metaWeight, metaCapacity,
       // Negociación e intercambio
-      negotiable, exchangeFor,
+      negotiable, exchangeFor, delivery,
     } = body
 
     // Validar galeria de imagenes (max 5, deben ser data URLs)
@@ -286,6 +292,7 @@ export async function POST(request: NextRequest) {
         // Negociación e intercambio
         negotiable: Boolean(negotiable),
         exchangeFor: exchangeFor?.trim() || null,
+        delivery: Boolean(delivery),
       },
     })
 

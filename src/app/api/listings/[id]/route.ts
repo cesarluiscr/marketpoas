@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notify } from '@/lib/notify'
+import { formatCRCFull } from '@/lib/market'
 
 export const dynamic = 'force-dynamic'
 
@@ -141,6 +143,24 @@ export async function PATCH(
     }
 
     const updated = await db.listing.update({ where: { id }, data })
+
+    // Si el precio bajo, notificar a quienes lo tienen en favoritos
+    if (data.price !== undefined && data.price < listing.price) {
+      try {
+        const favorites = await db.favorite.findMany({
+          where: { listingId: id },
+          select: { userId: true },
+        })
+        for (const fav of favorites) {
+          await notify(fav.userId, {
+            type: 'system',
+            title: '¡Precio bajó! 🔥',
+            body: `"${listing.title}" bajó de ${formatCRCFull(listing.price)} a ${formatCRCFull(data.price)}`,
+            link: `/?listing=${id}`,
+          })
+        }
+      } catch {}
+    }
 
     return NextResponse.json({ listing: updated })
   } catch (error) {

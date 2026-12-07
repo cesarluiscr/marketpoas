@@ -40,6 +40,7 @@ export default function PublishModal({
     contactPhone: '',
     contactWhatsapp: '',
     promoted: false, // Solo admin puede destacar
+    delivery: false, // Acepta envio o solo retiro en persona
     // Campos meta (vacíos por defecto)
     metaKm: '',
     metaYear: '',
@@ -124,6 +125,7 @@ export default function PublishModal({
         category: 'Alimentos', condition: 'usado', location: 'San Pedro',
         imageUrl: '', images: [], contactName: session?.user?.name ?? '', contactPhone: '', contactWhatsapp: '',
         promoted: false,
+        delivery: false,
         metaKm: '', metaYear: '', metaBrand: '', metaModel: '',
         metaAreaM2: '', metaBedrooms: '', metaBathrooms: '',
         metaSize: '', metaWeight: '', metaCapacity: '',
@@ -296,6 +298,25 @@ export default function PublishModal({
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* Toggle de envio vs retiro en persona */}
+          <div className="bg-[#1a6b4a]/8 rounded-2xl p-3 border border-[#1a6b4a]/20 flex items-center gap-3">
+            <input
+              type="checkbox"
+              id="delivery"
+              checked={form.delivery}
+              onChange={(e) => setForm({ ...form, delivery: e.target.checked })}
+              className="h-5 w-5 rounded accent-[#1a6b4a] shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <Label htmlFor="delivery" className="text-sm font-semibold text-[#0a3d2e] cursor-pointer">
+                📦 Acepta envío
+              </Label>
+              <p className="text-[11px] text-[#0a3d2e]/60">
+                Si marcas esto, los compradores saben que pueden pedir envío. Si no, es retiro en persona.
+              </p>
             </div>
           </div>
 
