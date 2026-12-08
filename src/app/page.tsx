@@ -152,10 +152,14 @@ function HomeContent() {
         setListings(data.listings)
         setHasMoreListings(!!data.hasMore)
       } else {
-        toast({ title: 'Error', description: data.error, variant: 'destructive' })
+        // No mostrar toast de error al cargar anuncios - solo mostrar lista vacia
+        setListings([])
+        setHasMoreListings(false)
       }
     } catch {
-      toast({ title: 'Error de red', variant: 'destructive' })
+      // Error de red: mostrar lista vacia sin toast
+      setListings([])
+      setHasMoreListings(false)
     } finally {
       setLoading(false)
     }
@@ -183,7 +187,8 @@ function HomeContent() {
         setHasMoreListings(!!data.hasMore)
       }
     } catch {
-      toast({ title: 'Error de red', variant: 'destructive' })
+      // Error de red al cargar mas: no mostrar toast
+      setHasMoreListings(false)
     } finally {
       setLoadingMore(false)
     }
