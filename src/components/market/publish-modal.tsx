@@ -185,14 +185,16 @@ export default function PublishModal({
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label className="text-sm font-medium text-[#0a3d2e]">Condición</Label>
-              <Select value={form.condition} onValueChange={(v) => setForm({ ...form, condition: v })}>
-                <SelectTrigger className="mt-1 rounded-xl border-[#0a3d2e]/15"><SelectValue /></SelectTrigger>
-                <SelectContent>{CONDITIONS.map((c) => (<SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>))}</SelectContent>
-              </Select>
-            </div>
-            <div>
+            {form.category !== 'Servicios' && form.category !== 'Empleos' && (
+              <div>
+                <Label className="text-sm font-medium text-[#0a3d2e]">Condición</Label>
+                <Select value={form.condition} onValueChange={(v) => setForm({ ...form, condition: v })}>
+                  <SelectTrigger className="mt-1 rounded-xl border-[#0a3d2e]/15"><SelectValue /></SelectTrigger>
+                  <SelectContent>{CONDITIONS.map((c) => (<SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>))}</SelectContent>
+                </Select>
+              </div>
+            )}
+            <div className={form.category === 'Servicios' || form.category === 'Empleos' ? 'col-span-2' : ''}>
               <Label className="text-sm font-medium text-[#0a3d2e]">Distrito</Label>
               <Select value={form.location} onValueChange={(v) => setForm({ ...form, location: v })}>
                 <SelectTrigger className="mt-1 rounded-xl border-[#0a3d2e]/15"><SelectValue /></SelectTrigger>
