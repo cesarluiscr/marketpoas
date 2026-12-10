@@ -167,7 +167,30 @@ export default function PublishModal({
             <div className="text-[11px] text-[#0a3d2e]/50 mt-1">{form.title.length}/80</div>
           </div>
           <div>
-            <Label htmlFor="description" className="text-sm font-medium text-[#0a3d2e]">Descripción *</Label>
+            <Label htmlFor="description" className="text-sm font-medium text-[#0a3d2e] flex items-center justify-between">
+              <span>Descripción *</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!form.title.trim()) { toast({ title: 'Escribe un título primero', variant: 'destructive' }); return }
+                  toast({ title: 'Generando con IA... ✨' })
+                  try {
+                    const res = await fetch('/api/ai/generate-description', {
+                      method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ keywords: form.title, category: form.category }),
+                    })
+                    const data = await res.json()
+                    if (res.ok && data.description) {
+                      setForm({ ...form, description: data.description })
+                      toast({ title: 'Descripción generada ✅' })
+                    } else { toast({ title: 'No se pudo generar', variant: 'destructive' }) }
+                  } catch { toast({ title: 'Error de red', variant: 'destructive' }) }
+                }}
+                className="text-[11px] text-[#1a6b4a] hover:underline flex items-center gap-0.5"
+              >
+                ✨ Generar con IA
+              </button>
+            </Label>
             <Textarea id="description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe el producto, estado, ubicación, detalles importantes..." rows={4} maxLength={600} className="mt-1 resize-none rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]" required />
             <div className="text-[11px] text-[#0a3d2e]/50 mt-1">{form.description.length}/600</div>
           </div>

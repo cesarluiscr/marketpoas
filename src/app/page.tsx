@@ -42,6 +42,7 @@ import {
   Sparkles,
   Shield,
   RefreshCw,
+  Mic,
 } from 'lucide-react'
 import type { Listing } from '@/lib/market'
 import type { ConversationWithMeta, Message } from '@/components/market/types'
@@ -62,6 +63,7 @@ import { OnboardingModal, useOnboarding } from '@/components/market/onboarding-m
 import { usePullToRefresh, PullToRefreshIndicator } from '@/hooks/use-pull-to-refresh'
 import { ConnectionStatus } from '@/components/market/connection-status'
 import { NotificationBell } from '@/components/market/notification-bell'
+import { Chatbot } from '@/components/market/chatbot'
 
 type Tab = 'home' | 'map' | 'chat' | 'mine' | 'community' | 'admin'
 
@@ -624,6 +626,28 @@ function HomeContent() {
                   <X className="h-4 w-4" />
                 </button>
               )}
+              {!searchQuery && (
+                <button
+                  onClick={() => {
+                    try {
+                      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+                      if (!SpeechRecognition) { toast({ title: 'Búsqueda por voz no disponible', description: 'Usa Chrome o Edge', variant: 'destructive' }); return }
+                      const recognition = new SpeechRecognition()
+                      recognition.lang = 'es-CR'
+                      recognition.interimResults = false
+                      recognition.onresult = (e: any) => setSearchQuery(e.results[0][0].transcript)
+                      recognition.onerror = () => toast({ title: 'No se pudo escuchar', variant: 'destructive' })
+                      recognition.start()
+                      toast({ title: 'Habla ahora... 🎤' })
+                    } catch { toast({ title: 'Error de micrófono', variant: 'destructive' }) }
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#1a6b4a] hover:text-[#0a3d2e] rounded-md hover:bg-[#1a6b4a]/10 transition-colors"
+                  aria-label="Buscar por voz"
+                  title="Buscar por voz"
+                >
+                  <Mic className="h-4 w-4" />
+                </button>
+              )}
             </div>
           )}
           <div className="flex-1 sm:hidden" />
@@ -853,6 +877,9 @@ function HomeContent() {
         </div>
       </footer>
       </div>{/* fin CONTENT con fade */}
+
+      {/* Chatbot flotante de IA */}
+      <Chatbot />
 
       {/* BOTTOM NAV (mobile) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#0a3d2e]/10 px-1 py-1.5 flex items-center justify-around shadow-[0_-4px_16px_rgba(0,0,0,0.05)]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
