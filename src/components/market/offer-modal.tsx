@@ -53,7 +53,7 @@ export function OfferModal({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <Label htmlFor="offer-amount" className="text-sm font-medium text-[#0a3d2e]">Tu oferta (colones)</Label>
+            <Label htmlFor="offer-amount" className="text-sm font-medium text-[#0a3d2e]">Tu oferta (₡)</Label>
             <Input
               id="offer-amount"
               type="number"

@@ -196,6 +196,14 @@ export default function HomeTab(props: any) {
           )}
         </div>
 
+        {/* Categorias rapidas en escritorio */}
+        <div className="hidden lg:flex gap-2 mb-4 overflow-x-auto no-scrollbar">
+          <CategoryChip active={categoryFilter === 'todas'} onClick={() => setCategoryFilter('todas')} label="Todas" icon="🌋" />
+          {CATEGORIES.map((c: string) => (
+            <CategoryChip key={c} active={categoryFilter === c} onClick={() => setCategoryFilter(c === categoryFilter ? 'todas' : c)} label={c} icon={CATEGORY_ICONS[c]} />
+          ))}
+        </div>
+
         {loading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {Array.from({ length: 8 }).map((_, i) => (<Skeleton key={i} className="aspect-[4/5] rounded-2xl" />))}
@@ -209,12 +217,22 @@ export default function HomeTab(props: any) {
                 <span className="font-semibold text-[#0a3d2e]">{listings.length}</span> {listings.length === 1 ? 'anuncio' : 'anuncios'}
                 {hasActiveFilters && ' · filtrado'}
               </div>
-              <div className="hidden sm:flex items-center gap-2 text-xs text-[#0a3d2e]/50">
-                <Coffee className="h-3.5 w-3.5" /> <span>Hecho en Poás</span>
+              <div className="hidden sm:flex items-center gap-3 text-xs text-[#0a3d2e]/50">
+                <button
+                  onClick={() => {
+                    try { localStorage.removeItem('marketpoas-onboarding-completed') } catch {}
+                    // Disparar evento para abrir onboarding desde page.tsx
+                    window.dispatchEvent(new CustomEvent('open-onboarding'))
+                  }}
+                  className="flex items-center gap-1 hover:text-[#1a6b4a] transition-colors"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> ¿Cómo funciona?
+                </button>
+                <span className="flex items-center gap-1"><Coffee className="h-3.5 w-3.5" /> Hecho en Poás</span>
               </div>
             </div>
             {/* Anuncio del dia (el mas visto de la lista) */}
-            {listings.length > 0 && !hasActiveFilters && (() => {
+            {listings.length > 5 && !hasActiveFilters && (() => {
               const topListing = [...listings].sort((a, b) => (b.views || 0) - (a.views || 0))[0]
               if (!topListing || (topListing.views || 0) < 5) return null
               return (
@@ -529,7 +547,8 @@ function PromotedCarousel({ listings, onCardClick, session, favoriteIds, onToggl
   const promoted = listings.filter((l: Listing) =>
     l.promoted && l.promotedUntil && new Date(l.promotedUntil) > new Date()
   )
-  if (promoted.length === 0) return null
+  // No mostrar destacados si hay pocos anuncios (evita duplicados visibles)
+  if (promoted.length === 0 || listings.length < 5) return null
 
   return (
     <div className="mb-4">

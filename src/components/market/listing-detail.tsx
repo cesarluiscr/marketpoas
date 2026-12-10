@@ -200,7 +200,13 @@ export default function ListingDetailModal({
       return
     }
     const phone = (listing.contactWhatsapp || listing.contactPhone || '').replace(/[^0-9]/g, '')
-    const normalizedPhone = phone.length === 8 ? `506${phone}` : phone // CR si 8 digitos
+    // Normalizar a Costa Rica: si tiene 8 digitos, agregar 506 al inicio
+    // Si ya tiene 11 digitos (506 + 8), dejarlo. Si tiene 10 (incluyendo 506 con 0 extra), limpiar.
+    let normalizedPhone = phone
+    if (phone.length === 8) normalizedPhone = `506${phone}`
+    else if (phone.length === 11 && phone.startsWith('506')) normalizedPhone = phone
+    else if (phone.length === 10 && phone.startsWith('506')) normalizedPhone = phone
+    else if (phone.length > 8 && !phone.startsWith('506')) normalizedPhone = phone // ya tiene codigo de otro pais
     const shareUrl = `${window.location.origin}?listing=${listing.id}`
     const text = encodeURIComponent(`Hola, vi tu anuncio "${listing.title}" (${formatCRCFull(listing.price)}) en MarketPoás y me interesa. ${shareUrl}`)
     window.open(`https://wa.me/${normalizedPhone}?text=${text}`, '_blank', 'noopener,noreferrer')
@@ -397,7 +403,7 @@ export default function ListingDetailModal({
                 )}
               </div>
 
-              <div className="absolute top-3 right-3 flex gap-2">
+              <div className="absolute top-3 right-12 flex gap-2 z-10">
                 <button onClick={handleShare} className="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition-colors" aria-label="Compartir" title="Compartir">
                   <Share2 className="h-4 w-4 text-[#0a3d2e]" />
                 </button>
@@ -420,7 +426,7 @@ export default function ListingDetailModal({
                 <div className="flex items-center gap-3 mt-1.5">
                   <div className="text-3xl font-bold bg-gradient-to-r from-[#0a3d2e] to-[#1a6b4a] bg-clip-text text-transparent">
                     {formatCRCFull(listing.price)}
-                    <span className="text-sm font-normal text-[#0a3d2e]/50 ml-1.5">colones</span>
+                    
                   </div>
                   <div className="flex items-center gap-1 text-xs text-[#0a3d2e]/50 ml-auto">
                     <Eye className="h-3.5 w-3.5" /> {views} {views === 1 ? 'vista' : 'vistas'}
@@ -592,7 +598,9 @@ export default function ListingDetailModal({
                       </div>
                       {listing.userId ? (
                         <div className="flex items-center gap-1 text-[10px] text-[#1a6b4a] font-medium">
-                          <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Vendedor verificado
+                          <span className="flex items-center gap-1 text-[10px] text-[#1a6b4a] font-medium cursor-help" title="Este vendedor verificó su email y/o teléfono. Revisa sus reseñas antes de comprar.">
+                            <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Vendedor verificado
+                          </span>
                         </div>
                       ) : (
                         <div className="text-[10px] text-[#0a3d2e]/50">Vendedor invitado</div>

@@ -126,16 +126,6 @@ export function OnboardingModal({ open, onOpenChange }: { open: boolean; onOpenC
 export function useOnboarding() {
   const [showOnboarding, setShowOnboarding] = useState(false)
 
-  useEffect(() => {
-    try {
-      const completed = localStorage.getItem(STORAGE_KEY)
-      if (!completed) {
-        // Mostrar despues de 1.5s para no interrumpir la carga inicial
-        const t = setTimeout(() => setShowOnboarding(true), 1500)
-        return () => clearTimeout(t)
-      }
-    } catch {}
-  }, [])
-
+  // NO mostrar automaticamente. El usuario lo abre desde el boton "¿Cómo funciona?"
   return { showOnboarding, setShowOnboarding }
 }

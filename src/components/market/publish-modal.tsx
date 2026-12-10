@@ -196,7 +196,7 @@ export default function PublishModal({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="price" className="text-sm font-medium text-[#0a3d2e]">Precio (colones) *</Label>
+              <Label htmlFor="price" className="text-sm font-medium text-[#0a3d2e]">Precio (₡) *</Label>
               <Input id="price" type="number" min="0" step="100" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="0" className="mt-1 rounded-xl border-[#0a3d2e]/15 focus-visible:ring-[#1a6b4a]" required />
             </div>
             <div>

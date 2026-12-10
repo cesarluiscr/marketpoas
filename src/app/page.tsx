@@ -81,6 +81,13 @@ function HomeContent() {
   const { locale, setLocale } = useI18n()
   const { toast } = useToast()
   const { showOnboarding, setShowOnboarding } = useOnboarding()
+
+  // Escuchar boton "¿Cómo funciona?" desde la home
+  useEffect(() => {
+    const handler = () => setShowOnboarding(true)
+    window.addEventListener('open-onboarding', handler)
+    return () => window.removeEventListener('open-onboarding', handler)
+  }, [])
   const { pullDistance, isRefreshing } = usePullToRefresh(async () => {
     await fetchListings()
     await fetchStats()
@@ -699,8 +706,8 @@ function HomeContent() {
             size="icon"
             onClick={() => { const nl = locale === 'es' ? 'en' : 'es'; setLocale(nl); if (typeof document !== 'undefined') document.documentElement.lang = nl }}
             className="shrink-0 text-[#0a3d2e]/60 hover:text-[#0a3d2e] hover:bg-[#0a3d2e]/5 rounded-full h-9 w-9 sm:h-11 sm:w-11 text-xs font-bold"
-            aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
-            title={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
+            aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Cambiar a español'}
+            title={locale === 'es' ? 'Cambiar a inglés' : 'Cambiar a español'}
           >
             {locale === 'es' ? 'ES' : 'EN'}
           </Button>

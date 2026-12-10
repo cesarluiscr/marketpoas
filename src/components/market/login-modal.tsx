@@ -517,8 +517,7 @@ export default function LoginModal({
                 show={showLoginPassword}
                 onToggle={() => setShowLoginPassword(!showLoginPassword)}
               />
-              <p className="text-[11px] text-[#0a3d2e]/50 mt-1 flex items-center justify-between">
-                <span>¿No tienes cuenta? Toca «Registrarse» arriba.</span>
+              <p className="text-[11px] text-[#0a3d2e]/50 mt-1 flex items-center justify-end">
                 <button
                   type="button"
                   onClick={() => setMode('recover')}
@@ -689,8 +688,8 @@ export default function LoginModal({
           )}
           {(mode === 'login' || mode === 'register') && (
             <div>
-              <button type="button" onClick={() => setMode('admin')} className="font-semibold text-[#0a3d2e]/70 hover:underline">
-                ¿Eres administrador? Entra aquí
+              <button type="button" onClick={() => setMode('admin')} className="text-[10px] text-[#0a3d2e]/30 hover:text-[#0a3d2e]/50 hover:underline">
+                Admin
               </button>
             </div>
           )}

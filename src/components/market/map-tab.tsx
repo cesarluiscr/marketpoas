@@ -57,7 +57,7 @@ export default function MapTab({
           const l = listings.find((x) => x.id === id)
           if (l) onCardClick(l)
         }}
-        className="h-[60vh] sm:h-[70vh] w-full"
+        className="h-[60vh] sm:h-[70vh] w-full relative z-0 rounded-2xl overflow-hidden"
       />
       <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#0a3d2e]/70">
         <div className="flex items-center gap-2"><div className="h-3 w-3 rounded-full bg-[#1a6b4a]" /> Se vende</div>

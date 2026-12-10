@@ -172,6 +172,23 @@
 .dark .border-\[\#0a3d2e\]\/12 { border-color: rgba(255, 255, 255, 0.12) !important; }
 .dark .bg-white { background-color: var(--mp-card-bg) !important; }
 .dark .glass { background: var(--mp-overlay) !important; }
+/* Header y nav inferior en modo oscuro */
+.dark header.glass { background: var(--mp-overlay) !important; }
+.dark nav.bg-white\/95 { background: var(--mp-card-bg) !important; }
+/* Texto en botones del header */
+.dark .text-\[\#0a3d2e\]\/60 { color: rgba(214, 245, 226, 0.6) !important; }
+.dark .text-\[\#0a3d2e\]\/50 { color: rgba(214, 245, 226, 0.5) !important; }
+.dark .text-\[\#0a3d2e\]\/40 { color: rgba(214, 245, 226, 0.4) !important; }
+.dark .text-\[\#0a3d2e\]\/70 { color: rgba(214, 245, 226, 0.7) !important; }
+/* Botones outline en modo oscuro */
+.dark .border-\[\#0a3d2e\]\/15 { border-color: rgba(255, 255, 255, 0.15) !important; }
+.dark .border-\[\#0a3d2e\]\/20 { border-color: rgba(255, 255, 255, 0.2) !important; }
+/* Placeholder en inputs */
+.dark input::placeholder { color: rgba(214, 245, 226, 0.4) !important; }
+.dark .placeholder\:text-\[\#0a3d2e\]\/50::placeholder { color: rgba(214, 245, 226, 0.4) !important; }
+/* Badge 'Seminuevo' / condicion */
+.dark .bg-white\/90 { background: var(--mp-card-bg) !important; }
+.dark .bg-white\/70 { background: var(--mp-card-bg) !important; }
 .dark .pattern-coffee {
   background-image: radial-gradient(circle at 1px 1px, oklch(0.6 0.05 30 / 0.04) 1px, transparent 0);
 }
