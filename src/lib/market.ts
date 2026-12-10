@@ -172,5 +172,14 @@ export const CATEGORY_FIELDS: Record<string, CategoryField[]> = {
   'Animales': [
     { key: 'metaSize', label: 'Edad/Tamaño', type: 'text', placeholder: 'Ej: 6 meses, adulto' },
   ],
+  'Servicios': [
+    { key: 'metaBrand', label: 'Tipo de servicio', type: 'select', options: ['A domicilio', 'En mi local', 'Online', 'Trabajo remoto'] },
+    { key: 'metaExperience', label: 'Experiencia', type: 'number', placeholder: '5', unit: 'años' },
+    { key: 'metaCapacity', label: 'Disponibilidad', type: 'text', placeholder: 'Ej: Lun-Vie 8am-6pm' },
+  ],
+  'Empleos': [
+    { key: 'metaBrand', label: 'Tipo de empleo', type: 'select', options: ['Tiempo completo', 'Medio tiempo', 'Por horas', 'Temporal'] },
+    { key: 'metaCapacity', label: 'Salario', type: 'text', placeholder: 'Ej: ₡350,000/mes' },
+  ],
 }
 /* Force redeploy Mon Nov 23 22:12:37 UTC 2026 */

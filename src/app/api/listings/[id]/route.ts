@@ -99,7 +99,7 @@ export async function PATCH(
       negotiable, exchangeFor,
       metaKm, metaYear, metaBrand, metaModel,
       metaAreaM2, metaBedrooms, metaBathrooms,
-      metaSize, metaWeight, metaCapacity,
+      metaSize, metaWeight, metaCapacity, metaExperience,
     } = body
 
     const data: any = {}
@@ -137,6 +137,7 @@ export async function PATCH(
     if (metaSize !== undefined) { const n = Number(metaSize); if (!Number.isNaN(n) && n >= 0) data.metaSize = Math.floor(n) }
     if (metaWeight !== undefined) { const n = Number(metaWeight); if (!Number.isNaN(n) && n >= 0) data.metaWeight = Math.floor(n) }
     if (metaCapacity !== undefined) { const n = Number(metaCapacity); if (!Number.isNaN(n) && n >= 0) data.metaCapacity = Math.floor(n) }
+    if (metaExperience !== undefined) { const n = Number(metaExperience); if (!Number.isNaN(n) && n >= 0) data.metaExperience = Math.floor(n) }
 
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ error: 'No se enviaron campos para actualizar' }, { status: 400 })

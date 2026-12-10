@@ -52,6 +52,7 @@ export default function PublishModal({
     metaSize: '',
     metaWeight: '',
     metaCapacity: '',
+    metaExperience: '',
   })
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,7 +129,7 @@ export default function PublishModal({
         delivery: false,
         metaKm: '', metaYear: '', metaBrand: '', metaModel: '',
         metaAreaM2: '', metaBedrooms: '', metaBathrooms: '',
-        metaSize: '', metaWeight: '', metaCapacity: '',
+        metaSize: '', metaWeight: '', metaCapacity: '', metaExperience: '',
       })
       onPublished(data.listing)
     } catch {

@@ -199,7 +199,7 @@ export async function POST(request: NextRequest) {
       // Campos meta por categoría
       metaKm, metaYear, metaBrand, metaModel,
       metaAreaM2, metaBedrooms, metaBathrooms,
-      metaSize, metaWeight, metaCapacity,
+      metaSize, metaWeight, metaCapacity, metaExperience,
       // Negociación e intercambio
       negotiable, exchangeFor, delivery,
     } = body
@@ -289,6 +289,7 @@ export async function POST(request: NextRequest) {
         metaSize: metaSize?.trim() || null,
         metaWeight: metaWeight?.trim() || null,
         metaCapacity: metaCapacity?.trim() || null,
+        metaExperience: metaExperience ? Number(metaExperience) : null,
         // Negociación e intercambio
         negotiable: Boolean(negotiable),
         exchangeFor: exchangeFor?.trim() || null,
