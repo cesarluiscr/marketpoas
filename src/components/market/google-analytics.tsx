@@ -4,7 +4,7 @@ import Script from 'next/script'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect } from 'react'
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID || ''
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-ZR0DS0LXNC'
 
 // Componente que rastrea las visitas de pagina
 function GATracker() {
